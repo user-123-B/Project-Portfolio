@@ -1,0 +1,23 @@
+IIoT 監測節點：Tinkercad 建置步驟（張育嘉 B2202803）
+
+★ 電路已建好並存在你的 Tinkercad 帳號：「IIoT機台健康監測節點_B2202803張育嘉」
+  https://www.tinkercad.com/things/bYSFcfn3Z59
+  （直接開啟→開始模擬即可；以下步驟供重建或口試說明用）
+
+1. Tinkercad → Circuits → 建立新電路。
+2. 依「IIoT_監測節點接線圖.png」放置元件：
+   Arduino Uno R3、TMP36（A0）、可變電阻×2（A1 振動、A2 電流）、
+   按鈕（D2，另一腳接 GND）、LED 綠/黃/紅（D5/D6/D7，各串 220Ω 到 GND）、
+   Piezo（D8）、LCD 16x2 (I2C)（SDA→A4、SCL→A5、VCC→5V、GND→GND）。
+3. 「程式碼」→ 切換為「文字」→ 貼上 IIoT_MachineNode.ino 全部內容。
+4. 按「開始模擬」，打開「序列監視器」可看到每秒一行 JSON。
+5. 測試：慢慢把可變電阻 1 往上轉 → LCD 出現 ETA、黃燈（PREDICT）
+   → 超過 4.5 黃燈＋蜂鳴（WARNING）→ 超過 7.1 紅燈閃爍（ALARM）
+   → 按按鈕關閉蜂鳴器 → 轉回低值恢復綠燈。
+6. 四種狀態與序列埠截圖已放在「Tinkercad截圖」資料夾，並已放進報告第五章。
+   提示：模擬較慢時按鈕要按住約 1 秒，序列埠才會出現 {"event":"ack"}。
+
+互動平台：直接用 Chrome/Edge 開啟「IIoT預測性維護監控平台.html」。
+若有實體 Arduino，上傳同一份程式後按右上角「連接 Arduino」（Web Serial，9600 baud），
+機台 1 會改用實體板子的資料。
+ESP32 部署：把 Serial.print 的 JSON 改用 PubSubClient 的 mqtt.publish("factory/line1/M1/telemetry", payload) 即可。
