@@ -1,0 +1,15 @@
+Boids 魚群 × 圖論演算法（演算法課程延伸作品）　張育嘉 B2202803
+
+1. Boids魚群×圖論演算法_互動展示.html
+   直接用 Chrome / Edge 開啟（離線可用）。
+   - 互動展示：調魚數、Boids 三規則；切換「暴力 O(n²)／空間網格」看比較次數變化；
+     六種圖論視角：BFS 子群、Prim、Kruskal、Dijkstra 覓食（點魚塭放飼料）、Floyd 通訊。
+   - 效能實驗：按「執行實測」在瀏覽器量測；右側為 C++ 實測結果。
+   - 課程對應與程式碼：CLRS 章節對照、與專題的連結。
+
+2. BoidsGraph.cpp
+   Visual Studio 2022 新增空白 C++ 主控台專案 → 加入此檔 → 以 Release (x64) 執行。
+   （或 g++ -O2 -std=c++17 BoidsGraph.cpp -o bg）
+   執行後產生 bench.csv；run_output.txt 為一次完整輸出。
+
+3. Boids魚群×圖論演算法_報告.pdf：6 頁說明報告。

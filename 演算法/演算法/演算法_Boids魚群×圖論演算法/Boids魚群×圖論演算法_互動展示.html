@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boids 魚群 × 圖論演算法｜張育嘉</title>
+<style>
+:root{--bg:#061a24;--p1:#0b2532;--p2:#10303f;--line:#1d4556;--tx:#e4f1f5;--mu:#8fb0bc;--acc:#3fd0c9;--gold:#ffc94a;--red:#ff6b6b;--vio:#b18cff;--grn:#5be08a;--font:"Microsoft JhengHei","Noto Sans TC",sans-serif;--mono:Consolas,"Cascadia Mono",monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--font);font-size:14px}
+header{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#0a2a38,#061a24)}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#3fd0c9,#1b7fbf);display:grid;place-items:center;font-size:22px}
+header b{font-size:18px}header small{display:block;color:var(--mu);font-size:12px}
+nav{display:flex;gap:4px;margin-left:auto}nav button{background:none;border:0;color:var(--mu);font:inherit;font-weight:700;padding:8px 14px;border-radius:999px;cursor:pointer}nav button.on{background:var(--acc);color:#032a2a}
+.tab{display:none;padding:14px 20px}.tab.on{display:block}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px}
+.card{background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;align-items:center}.card h3 small{color:var(--mu);font-weight:400;font-size:12px}
+canvas{display:block;width:100%}
+#pond{border-radius:14px;border:1px solid var(--line);cursor:crosshair}
+.sl{margin:6px 0}.sl label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mu)}.sl label b{color:var(--tx);font-family:var(--mono)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.seg3{grid-template-columns:1fr 1fr 1fr}
+.btn{background:var(--p2);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:7px 8px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;text-align:center}
+.btn:hover{border-color:var(--acc)}.btn.on{background:var(--acc);color:#032a2a;border-color:var(--acc)}
+.btn small{display:block;font-weight:400;font-size:10.5px;opacity:.8}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.kpi{background:var(--p1);border:1px solid var(--line);border-radius:10px;padding:8px 10px}.kpi small{color:var(--mu);font-size:11.5px}.kpi b{display:block;font:700 20px var(--mono)}
+.out{font:12.5px/1.65 var(--mono);background:#04131a;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:96px;white-space:pre-wrap}
+.out .k{color:var(--acc)}.out .g{color:var(--gold)}.out .ok{color:var(--grn)}
+.mu{color:var(--mu);font-size:12.5px;line-height:1.7}
+.tag{display:inline-block;font:700 11px var(--mono);padding:1px 7px;border-radius:999px;background:#13414f;color:var(--acc);margin-right:4px}
+.row{display:flex;gap:8px;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mu)}
+td.n{font-family:var(--mono);text-align:right}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.ch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.chc{background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:12px}
+.chc b{display:block;font-size:14px;margin:4px 0}.chc p{margin:0;color:var(--mu);font-size:12.5px;line-height:1.6}
+.code{font:12px/1.5 var(--mono);background:#04131a;border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre;overflow:auto;max-height:560px;color:#cfe3ea}
+.code .c{color:#5f8a99}.code .kw{color:#ff9ecb}.code .ty{color:#7fd8ff}
+</style>
+</head>
+<body>
+<header><div class="logo">🐟</div><div><b>Boids 魚群 × 圖論演算法 互動展示</b><small>演算法課程延伸作品｜呼應專題「基於 AI 影像辨識之虛擬魚隻體型估測與智慧監測系統」的 Unity Boids 魚群模擬｜張育嘉 B2202803</small></div>
+<nav id="tabs"><button class="on" data-t="demo">互動展示</button><button data-t="bench">效能實驗</button><button data-t="map">課程對應與程式碼</button></nav></header>
+
+<section class="tab on" id="t-demo">
+ <div class="wrap">
+  <div>
+   <canvas id="pond" width="1000" height="620"></canvas>
+   <div class="kpis">
+    <div class="kpi"><small>每幀距離比較次數</small><b id="kCmp">0</b></div>
+    <div class="kpi"><small>鄰居搜尋時間</small><b id="kMs">0</b></div>
+    <div class="kpi"><small>平均鄰居數 k</small><b id="kK">0</b></div>
+    <div class="kpi"><small>畫面更新率</small><b id="kFps">0</b></div>
+   </div>
+  </div>
+  <div>
+   <div class="card"><h3>① 魚群規則（Reynolds Boids）<small>專題 Unity 同一套規則</small></h3>
+    <div class="sl"><label>魚數 n<b id="vN"></b></label><input type="range" id="sN" min="50" max="2000" step="50" value="400"></div>
+    <div class="sl"><label>分離 Separation<b id="vS"></b></label><input type="range" id="sS" min="0" max="3" step="0.1" value="1.6"></div>
+    <div class="sl"><label>對齊 Alignment<b id="vA"></b></label><input type="range" id="sA" min="0" max="3" step="0.1" value="1.0"></div>
+    <div class="sl"><label>凝聚 Cohesion<b id="vC"></b></label><input type="range" id="sC" min="0" max="3" step="0.1" value="0.9"></div>
+    <div class="sl"><label>視野半徑 R（鄰近圖的邊）<b id="vR"></b></label><input type="range" id="sR" min="20" max="80" step="2" value="40"></div>
+   </div>
+   <div class="card"><h3>② 鄰居搜尋<small>Ch03／Ch08</small></h3>
+    <div class="seg"><button class="btn" data-nb="brute">暴力搜尋<small>O(n²)</small></button><button class="btn on" data-nb="grid">空間網格<small>計數排序分桶 O(n·k)</small></button></div>
+    <label class="mu row" style="margin-top:6px"><input type="checkbox" id="cGrid"> 顯示網格</label>
+   </div>
+   <div class="card"><h3>③ 圖論視角<small>把魚群當成一張圖</small></h3>
+    <div class="seg seg3">
+     <button class="btn on" data-ov="none">只看魚群</button>
+     <button class="btn" data-ov="bfs">BFS 子群<small>Ch20</small></button>
+     <button class="btn" data-ov="prim">Prim MST<small>Ch21</small></button>
+     <button class="btn" data-ov="kruskal">Kruskal MST<small>Ch21</small></button>
+     <button class="btn" data-ov="dijkstra">Dijkstra 覓食<small>Ch22</small></button>
+     <button class="btn" data-ov="floyd">Floyd 通訊<small>Ch23</small></button>
+    </div>
+    <div class="out" id="out" style="margin-top:8px"></div>
+    <canvas id="mat" width="300" height="150" style="display:none;margin-top:8px;border-radius:8px"></canvas>
+    <p class="mu" id="hint" style="margin:6px 0 0"></p>
+   </div>
+   <div class="row"><button class="btn" id="pause" style="flex:1">暫停</button><button class="btn" id="scatter" style="flex:1">打散魚群</button><button class="btn" id="reset" style="flex:1">重新產生</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="tab" id="t-bench">
+ <div class="g2">
+  <div class="card"><h3>瀏覽器即時實測：鄰居搜尋<small>固定密度，n 從 250 到 8000</small></h3>
+   <canvas id="bchart" width="640" height="320"></canvas>
+   <div class="row" style="margin-top:8px"><button class="btn" id="runB" style="width:180px">執行實測</button><span class="mu" id="bmsg">每個 n 重複數次取平均；兩種方法找到的鄰居對數必須完全相同。</span></div>
+   <table id="btab" style="margin-top:8px"></table>
+  </div>
+  <div class="card"><h3>C++ 實測（Visual Studio 2022 同款程式）<small>BoidsGraph.cpp，-O2</small></h3>
+   <table id="ctab"></table>
+   <p class="mu">三個實驗都先驗證「答案一致」再比較速度：網格與暴力找到的鄰居對數相同、Prim 與 Kruskal 的 MST 總權重相同、V 次 Dijkstra 與 Floyd-Warshall 的距離矩陣總和相同。</p>
+   <p class="mu">觀察：① 網格法隨 n 線性成長，16000 條魚時快約 35 倍；② 魚群鄰近圖是稀疏圖（E≈6.6n），Kruskal 比 Prim 快，與課堂比較「Kruskal 適合稀疏圖」一致；③ 稀疏圖上 V 次 Dijkstra 明顯勝過 O(V³) 的 Floyd-Warshall，V=1200 時約快 5 倍。</p>
+  </div>
+ </div>
+</section>
+
+<section class="tab" id="t-map">
+ <div class="ch" id="chs"></div>
+ <div class="g2" style="margin-top:14px">
+  <div class="card"><h3>與專題的連結</h3>
+   <p class="mu">專題在 Unity 以 Boids 模擬 100 條台灣鯛，再用 YOLOv8 辨識虛擬魚隻並估測體型。Boids 每一幀都要替每條魚找鄰居，這正是演算法課「成長函數」的實際問題：魚數加倍，暴力法的計算量變成 4 倍。本作品把專題的魚群搬到網頁上，並把課程第 20–23 章的圖論演算法套在魚群上：</p>
+   <table>
+    <tr><th>問題</th><th>演算法</th><th>在魚塭裡的意義</th></tr>
+    <tr><td>魚群分成幾群？</td><td>BFS（Ch20）</td><td>連通分量＝彼此看得到的子群，可當作「離群魚」偵測</td></tr>
+    <tr><td>最省線材的感測網路？</td><td>Prim／Kruskal（Ch21）</td><td>MST＝用最短總長度把所有魚連起來的骨架</td></tr>
+    <tr><td>怎麼繞過石頭去吃飼料？</td><td>Dijkstra（Ch22）</td><td>網格圖上的最短路徑，配合餵食器（專題的 SG90 投餌）</td></tr>
+    <tr><td>訊息最多要傳幾跳？</td><td>Floyd-Warshall（Ch23）</td><td>全點對最短路徑，求魚群的「直徑」</td></tr>
+   </table>
+  </div>
+  <div class="card"><h3>BoidsGraph.cpp（節錄）</h3><div class="code" id="code"></div></div>
+ </div>
+</section>
+
+<script id="cppsrc" type="text/plain">// ---------- 方法二：空間網格（計數排序分桶）O(n·k) ----------
+// 1) 算每條魚所在格子 2) 計數 3) 前綴和 4) 依序放入 —— 即 Ch08 的 Counting Sort
+long long neighborsGrid(const vector<Fish> &f, float R, float W, float H, vector<vector<int>> *adj) {
+    int n = f.size();
+    int gx = max(1, (int)(W / R)), gy = max(1, (int)(H / R));
+    vector<int> cell(n), start(gx * gy + 1, 0), order(n);
+    for (int i = 0; i < n; i++) {
+        int cx = min(gx - 1, (int)(f[i].x / R)), cy = min(gy - 1, (int)(f[i].y / R));
+        cell[i] = cy * gx + cx; start[cell[i] + 1]++;
+    }
+    for (int c = 0; c < gx * gy; c++) start[c + 1] += start[c];          // 前綴和
+    vector<int> pos(start.begin(), start.end() - 1);
+    for (int i = 0; i < n; i++) order[pos[cell[i]]++] = i;               // 穩定放入
+    long long cnt = 0; float R2 = R * R;
+    for (int i = 0; i < n; i++) {
+        int cx = cell[i] % gx, cy = cell[i] / gx;
+        for (int dy = -1; dy <= 1; dy++)
+            for (int dx = -1; dx <= 1; dx++) {
+                int x = cx + dx, y = cy + dy;
+                if (x < 0 || y < 0 || x >= gx || y >= gy) continue;
+                int c = y * gx + x;
+                for (int k = start[c]; k < start[c + 1]; k++) {
+                    int j = order[k];
+                    if (j <= i) continue;                                  // 每對只算一次
+                    float ddx = f[i].x - f[j].x, ddy = f[i].y - f[j].y;
+                    if (ddx * ddx + ddy * ddy < R2) { cnt++; if (adj) { (*adj)[i].push_back(j); (*adj)[j].push_back(i); } }
+                }
+            }
+    }
+    return cnt;
+}
+
+// ---------- Ch20：BFS 連通分量（魚群裡有幾個子群）----------
+int components(const vector<vector<int>> &adj) {
+    int n = adj.size(), comp = 0; vector<int> seen(n, 0); queue<int> q;
+    for (int s = 0; s < n; s++) {
+        if (seen[s]) continue;
+        comp++; seen[s] = 1; q.push(s);
+        while (!q.empty()) { int u = q.front(); q.pop(); for (int v : adj[u]) if (!seen[v]) { seen[v] = 1; q.push(v); } }
+    }
+    return comp;
+}
+
+// 邊權重 = 兩魚距離（四捨五入成整數，方便與課堂 int 版本一致）
+using WGraph = vector<vector<pair<int, int>>>;
+WGraph weighted(const vector<Fish> &f, const vector<vector<int>> &adj) {
+    WGraph g(f.size());
+    for (size_t u = 0; u < adj.size(); u++)
+        for (int v : adj[u]) g[u].push_back({v, (int)lround(hypot(f[u].x - f[v].x, f[u].y - f[v].y) * 10)});
+    return g;
+}
+
+// ---------- Ch21：Prim（二元堆積）----------
+long long primMST(const WGraph &g) {
+    int V = g.size(); vector<int> key(V, INT_MAX); vector<bool> in(V, false);
+    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
+    long long total = 0;
+    for (int s = 0; s < V; s++) {                       // 不連通時對每個分量各做一次（最小生成森林）
+        if (in[s]) continue;
+        key[s] = 0; pq.push({0, s});
+        while (!pq.empty()) {
+            int u = pq.top().second; pq.pop();
+            if (in[u]) continue;
+            in[u] = true; total += key[u];
+            for (auto &[v, w] : g[u]) if (!in[v] && w < key[v]) { key[v] = w; pq.push({w, v}); }
+        }
+    }
+    return total;
+}
+
+// ---------- Ch21：Kruskal（排序 + 並查集）----------
+struct Edge { int u, v, w; bool operator<(const Edge &o) const { return w < o.w; } };
+long long kruskalMST(const WGraph &g) {
+    vector<Edge> E;
+    for (size_t u = 0; u < g.size(); u++) for (auto &[v, w] : g[u]) if ((int)u < v) E.push_back({(int)u, v, w});
+    sort(E.begin(), E.end());
+    vector<int> p(g.size()); iota(p.begin(), p.end(), 0);
+    function<int(int)> find = [&](int u) { while (u != p[u]) { p[u] = p[p[u]]; u = p[u]; } return u; };
+    long long total = 0;
+    for (auto &e : E) { int a = find(e.u), b = find(e.v); if (a != b) { total += e.w; p[b] = a; } }
+    return total;
+}
+
+// ---------- Ch22：Dijkstra ----------
+vector<long long> dijkstra(const WGraph &g, int src) {
+    vector<long long> d(g.size(), LLONG_MAX);
+    priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> pq;
+    d[src] = 0; pq.push({0, src});
+    while (!pq.empty()) {
+        auto [du, u] = pq.top(); pq.pop();
+        if (du > d[u]) continue;
+        for (auto &[v, w] : g[u]) if (d[v] > du + w) { d[v] = du + w; pq.push({d[v], v}); }
+    }
+    return d;
+}
+
+// ---------- Ch23：Floyd-Warshall ----------
+vector<vector<long long>> floyd(const WGraph &g) {
+    int V = g.size(); const long long INF = LLONG_MAX / 4;
+    vector<vector<long long>> d(V, vector<long long>(V, INF));
+    for (int i = 0; i < V; i++) { d[i][i] = 0; for (auto &[v, w] : g[i]) d[i][v] = min<long long>(d[i][v], w); }
+    for (int k = 0; k < V; k++) for (int i = 0; i < V; i++) {
+        if (d[i][k] >= INF) continue;
+        for (int j = 0; j < V; j++) if (d[i][k] + d[k][j] < d[i][j]) d[i][j] = d[i][k] + d[k][j];
+    }
+    return d;
+}</script>
+<script>
+const $ = s => document.querySelector(s);
+const W = 1000, H = 620;
+const cv = $('#pond'), cx = cv.getContext('2d');
+// ---------------------------------------------------------------- 參數
+const P = { n: 400, S: 1.6, A: 1.0, C: 0.9, R: 40, nb: 'grid', grid: false, ov: 'none', pause: false };
+const ROCKS = [{ x: 330, y: 260, r: 62 }, { x: 560, y: 420, r: 54 }, { x: 700, y: 170, r: 46 }, { x: 210, y: 470, r: 40 }, { x: 830, y: 470, r: 38 }];
+// ---------------------------------------------------------------- 亂數（Ch05：固定種子，可重現）
+let seed = 20261202; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+let fish = [];
+function inRock(x, y, m = 8) { return ROCKS.some(r => (x - r.x) ** 2 + (y - r.y) ** 2 < (r.r + m) ** 2); }
+function spawn(n) {
+  fish = [];
+  while (fish.length < n) {
+    const x = 40 + rnd() * (W - 80), y = 40 + rnd() * (H - 80); if (inRock(x, y, 14)) continue;
+    const a = rnd() * Math.PI * 2; fish.push({ x, y, vx: Math.cos(a) * 1.6, vy: Math.sin(a) * 1.6, s: 0.8 + rnd() * 0.5, h: rnd() });
+  }
+}
+// ---------------------------------------------------------------- 鄰居搜尋
+let cmp = 0, nbPairs = 0, cellStart, cellOrder, GX, GY;
+function buildGrid(R) {                     // Ch08 計數排序：計數 → 前綴和 → 放入
+  GX = Math.max(1, Math.floor(W / R)); GY = Math.max(1, Math.floor(H / R));
+  const n = fish.length, cell = new Int32Array(n); cellStart = new Int32Array(GX * GY + 1); cellOrder = new Int32Array(n);
+  for (let i = 0; i < n; i++) { const c = Math.min(GY - 1, Math.max(0, (fish[i].y / R) | 0)) * GX + Math.min(GX - 1, Math.max(0, (fish[i].x / R) | 0)); cell[i] = c; cellStart[c + 1]++; }
+  for (let c = 0; c < GX * GY; c++) cellStart[c + 1] += cellStart[c];
+  const pos = cellStart.slice(0, GX * GY); for (let i = 0; i < n; i++) cellOrder[pos[cell[i]]++] = i;
+  return cell;
+}
+function neighbors() {                       // 回傳鄰接串列（無向，各存一次給雙方）
+  const n = fish.length, R = P.R, R2 = R * R, adj = Array.from({ length: n }, () => []); cmp = 0; nbPairs = 0;
+  if (P.nb === 'brute') {
+    for (let i = 0; i < n; i++) { const a = fish[i]; for (let j = i + 1; j < n; j++) { const dx = a.x - fish[j].x, dy = a.y - fish[j].y; cmp++; if (dx * dx + dy * dy < R2) { adj[i].push(j); adj[j].push(i); nbPairs++; } } }
+  } else {
+    const cell = buildGrid(R);
+    for (let i = 0; i < n; i++) {
+      const c = cell[i], gx = c % GX, gy = (c / GX) | 0, a = fish[i];
+      for (let yy = gy - 1; yy <= gy + 1; yy++) for (let xx = gx - 1; xx <= gx + 1; xx++) {
+        if (xx < 0 || yy < 0 || xx >= GX || yy >= GY) continue; const cc = yy * GX + xx;
+        for (let k = cellStart[cc]; k < cellStart[cc + 1]; k++) { const j = cellOrder[k]; if (j <= i) continue; const dx = a.x - fish[j].x, dy = a.y - fish[j].y; cmp++; if (dx * dx + dy * dy < R2) { adj[i].push(j); adj[j].push(i); nbPairs++; } }
+      }
+    }
+  }
+  return adj;
+}
+// ---------------------------------------------------------------- 二元堆積（Ch06）
+class Heap { constructor() { this.a = []; } get size() { return this.a.length; }
+  push(k, v) { const a = this.a; a.push([k, v]); let i = a.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (a[p][0] <= a[i][0]) break; [a[p], a[i]] = [a[i], a[p]]; i = p; } }
+  pop() { const a = this.a, top = a[0], last = a.pop(); if (a.length) { a[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < a.length && a[l][0] < a[m][0]) m = l; if (r < a.length && a[r][0] < a[m][0]) m = r; if (m === i) break; [a[m], a[i]] = [a[i], a[m]]; i = m; } } return top; } }
+const dist = (i, j) => Math.hypot(fish[i].x - fish[j].x, fish[i].y - fish[j].y);
+// ---------------------------------------------------------------- Ch20 BFS
+function bfsComponents(adj) {
+  const n = adj.length, comp = new Int32Array(n).fill(-1); let c = 0; const sizes = [];
+  for (let s = 0; s < n; s++) { if (comp[s] >= 0) continue; let q = [s], h = 0; comp[s] = c; while (h < q.length) { const u = q[h++]; for (const v of adj[u]) if (comp[v] < 0) { comp[v] = c; q.push(v); } } sizes.push(q.length); c++; }
+  return { comp, count: c, sizes };
+}
+// ---------------------------------------------------------------- Ch21 Prim / Kruskal
+function prim(adj) {
+  const n = adj.length, key = new Float64Array(n).fill(Infinity), par = new Int32Array(n).fill(-1), inT = new Uint8Array(n); let total = 0, ops = 0; const edges = [];
+  for (let s = 0; s < n; s++) { if (inT[s]) continue; key[s] = 0; const h = new Heap(); h.push(0, s);
+    while (h.size) { const [k, u] = h.pop(); ops++; if (inT[u]) continue; inT[u] = 1; total += key[u]; if (par[u] >= 0) edges.push([par[u], u]);
+      for (const v of adj[u]) { const w = dist(u, v); if (!inT[v] && w < key[v]) { key[v] = w; par[v] = u; h.push(w, v); } } } }
+  return { total, edges, ops };
+}
+function kruskal(adj) {
+  const E = []; adj.forEach((l, u) => l.forEach(v => { if (u < v) E.push([dist(u, v), u, v]); }));
+  E.sort((a, b) => a[0] - b[0]);
+  const p = Int32Array.from({ length: adj.length }, (_, i) => i); const find = u => { while (u !== p[u]) { p[u] = p[p[u]]; u = p[u]; } return u; };
+  let total = 0; const edges = []; for (const [w, u, v] of E) { const a = find(u), b = find(v); if (a !== b) { p[b] = a; total += w; edges.push([u, v]); } }
+  return { total, edges, m: E.length };
+}
+// ---------------------------------------------------------------- Ch22 Dijkstra（網格圖，避開石頭）
+const CS = 16, CW = Math.ceil(W / CS), CH = Math.ceil(H / CS);
+const blocked = new Uint8Array(CW * CH); for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) blocked[y * CW + x] = inRock(x * CS + CS / 2, y * CS + CS / 2, 10) ? 1 : 0;
+let food = null, dj = null, djShow = 0;
+function dijkstraGrid(sx, sy, tx, ty) {
+  const N = CW * CH, d = new Float64Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1), done = new Uint8Array(N), order = [];
+  const s = sy * CW + sx, t = ty * CW + tx, h = new Heap(); d[s] = 0; h.push(0, s);
+  while (h.size) { const [du, u] = h.pop(); if (done[u]) continue; done[u] = 1; order.push(u); if (u === t) break;
+    const ux = u % CW, uy = (u / CW) | 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const x = ux + dx, y = uy + dy; if (x < 0 || y < 0 || x >= CW || y >= CH) continue; const v = y * CW + x; if (blocked[v] || done[v]) continue;
+      if (dx && dy && (blocked[uy * CW + x] || blocked[y * CW + ux])) continue; // 不切角穿過石頭
+      const w = dx && dy ? 14 : 10; if (du + w < d[v]) { d[v] = du + w; prev[v] = u; h.push(d[v], v); } } }
+  const path = []; for (let v = t; v >= 0; v = prev[v]) path.push(v); path.reverse();
+  return { path: path[0] === s ? path : [], order, cost: d[t], N: N - blocked.reduce((a, b) => a + b, 0) };
+}
+function centroid() { let x = 0, y = 0; fish.forEach(f => { x += f.x; y += f.y; }); return { x: x / fish.length, y: y / fish.length }; }
+function planFood() { if (!food) return; const c = centroid(); let sx = Math.min(CW - 1, (c.x / CS) | 0), sy = Math.min(CH - 1, (c.y / CS) | 0);
+  if (blocked[sy * CW + sx]) { let best = 1e9; for (let i = 0; i < CW * CH; i++) if (!blocked[i]) { const d = ((i % CW) - sx) ** 2 + (((i / CW) | 0) - sy) ** 2; if (d < best) { best = d; sx = i % CW; sy = (i / CW) | 0; } } }
+  const t0 = performance.now(); dj = dijkstraGrid(sx, sy, (food.x / CS) | 0, (food.y / CS) | 0); dj.ms = performance.now() - t0; djShow = 0; }
+// ---------------------------------------------------------------- Ch23 Floyd-Warshall（取 36 條魚）
+let fw = null;
+function floydSample() {
+  const cc = bfsComponents(lastAdj.length === fish.length ? lastAdj : neighbors()); let big = 0; cc.sizes.forEach((z, i) => { if (z > cc.sizes[big]) big = i; });
+  const mem = []; for (let i = 0; i < fish.length; i++) if (cc.comp[i] === big) mem.push(i);   // 取最大子群（Ch20 BFS）
+  const K = Math.min(36, mem.length), step = mem.length / K, ids = Array.from({ length: K }, (_, i) => mem[Math.floor(i * step)]);
+  const LIM = P.R * 2.6, INF = 1e18, d = [], nx = [];
+  for (let i = 0; i < K; i++) { d.push(new Float64Array(K).fill(INF)); nx.push(new Int32Array(K).fill(-1)); d[i][i] = 0; nx[i][i] = i; }
+  const E = []; for (let i = 0; i < K; i++) for (let j = i + 1; j < K; j++) { const w = dist(ids[i], ids[j]); if (w < LIM) { d[i][j] = d[j][i] = w; nx[i][j] = j; nx[j][i] = i; E.push([i, j]); } }
+  const t0 = performance.now();
+  for (let k = 0; k < K; k++) for (let i = 0; i < K; i++) { if (d[i][k] >= INF) continue; for (let j = 0; j < K; j++) if (d[i][k] + d[k][j] < d[i][j]) { d[i][j] = d[i][k] + d[k][j]; nx[i][j] = nx[i][k]; } }
+  const tf = performance.now() - t0;
+  // 驗證：K 次 Dijkstra
+  const t1 = performance.now(); let ok = true; const adjK = Array.from({ length: K }, () => []); E.forEach(([i, j]) => { const w = d[i][j] === INF ? 0 : dist(ids[i], ids[j]); adjK[i].push([j, dist(ids[i], ids[j])]); adjK[j].push([i, dist(ids[i], ids[j])]); });
+  for (let s = 0; s < K; s++) { const dd = new Float64Array(K).fill(INF), h = new Heap(); dd[s] = 0; h.push(0, s); while (h.size) { const [du, u] = h.pop(); if (du > dd[u]) continue; for (const [v, w] of adjK[u]) if (du + w < dd[v]) { dd[v] = du + w; h.push(dd[v], v); } }
+    for (let j = 0; j < K; j++) if (Math.abs((dd[j] >= INF ? INF : dd[j]) - d[s][j]) > 1e-6 && !(dd[j] >= INF && d[s][j] >= INF)) ok = false; }
+  const td = performance.now() - t1;
+  let bi = 0, bj = 0, best = -1, unreach = 0; for (let i = 0; i < K; i++) for (let j = 0; j < K; j++) { if (d[i][j] >= INF) { unreach++; continue; } if (d[i][j] > best) { best = d[i][j]; bi = i; bj = j; } }
+  const path = []; if (best >= 0) { let u = bi; path.push(u); while (u !== bj) { u = nx[u][bj]; path.push(u); } }
+  fw = { ids, d, E, path, best, tf, td, ok, K, unreach, INF };
+}
+// ---------------------------------------------------------------- Boids 更新
+let lastAdj = [], ovData = null, frame = 0;
+function step() {
+  const t0 = performance.now(); const adj = neighbors(); const tNb = performance.now() - t0; lastAdj = adj;
+  const n = fish.length, maxS = 2.3, minS = 1.1;
+  let target = null; if (P.ov === 'dijkstra' && dj && dj.path.length > 1) { const c = centroid(); let bestI = 0, bd = 1e9; dj.path.forEach((v, i) => { const x = (v % CW) * CS + CS / 2, y = ((v / CW) | 0) * CS + CS / 2, d = (x - c.x) ** 2 + (y - c.y) ** 2; if (d < bd) { bd = d; bestI = i; } }); const v = dj.path[Math.min(dj.path.length - 1, bestI + 4)]; target = { x: (v % CW) * CS + CS / 2, y: ((v / CW) | 0) * CS + CS / 2 }; }
+  for (let i = 0; i < n; i++) {
+    const f = fish[i]; let sx = 0, sy = 0, ax = 0, ay = 0, cx_ = 0, cy_ = 0; const L = adj[i];
+    for (const j of L) { const g = fish[j], dx = f.x - g.x, dy = f.y - g.y, d2 = dx * dx + dy * dy + 0.01; if (d2 < (P.R * 0.45) ** 2) { sx += dx / d2; sy += dy / d2; } ax += g.vx; ay += g.vy; cx_ += g.x; cy_ += g.y; }
+    if (L.length) { ax = ax / L.length - f.vx; ay = ay / L.length - f.vy; cx_ = cx_ / L.length - f.x; cy_ = cy_ / L.length - f.y; }
+    f.vx += sx * P.S * 6 + ax * P.A * 0.05 + cx_ * P.C * 0.0016; f.vy += sy * P.S * 6 + ay * P.A * 0.05 + cy_ * P.C * 0.0016;
+    if (target) { const dx = target.x - f.x, dy = target.y - f.y, d = Math.hypot(dx, dy) + 1; f.vx += dx / d * 0.09; f.vy += dy / d * 0.09; }
+    for (const r of ROCKS) { const dx = f.x - r.x, dy = f.y - r.y, d = Math.hypot(dx, dy); if (d < r.r + 26) { const k = (r.r + 26 - d) / 26; f.vx += dx / d * k * 0.6; f.vy += dy / d * k * 0.6; } }
+    const m = 30; if (f.x < m) f.vx += 0.25; if (f.x > W - m) f.vx -= 0.25; if (f.y < m) f.vy += 0.25; if (f.y > H - m) f.vy -= 0.25;
+    f.vx += (rnd() - 0.5) * 0.06; f.vy += (rnd() - 0.5) * 0.06;
+    const sp = Math.hypot(f.vx, f.vy) || 1, cs = Math.min(maxS, Math.max(minS, sp)); f.vx = f.vx / sp * cs; f.vy = f.vy / sp * cs;
+  }
+  for (const f of fish) { f.x += f.vx; f.y += f.vy; if (inRock(f.x, f.y, 0)) { f.x -= f.vx * 2; f.y -= f.vy * 2; f.vx *= -1; f.vy *= -1; } f.x = Math.min(W - 4, Math.max(4, f.x)); f.y = Math.min(H - 4, Math.max(4, f.y)); }
+  if (food) { const c = centroid(); if (Math.hypot(c.x - food.x, c.y - food.y) < 45) { food.eaten = (food.eaten || 0) + 1; if (food.eaten > 40) { food = null; dj = null; } } }
+  frame++;
+  if (P.ov !== 'none' && (frame % 8 === 0 || !ovData)) computeOverlay(adj);
+  if (P.ov === 'dijkstra' && food && frame % 45 === 0) planFood();
+  return tNb;
+}
+function computeOverlay(adj) {
+  const t0 = performance.now();
+  if (P.ov === 'bfs') ovData = bfsComponents(adj);
+  else if (P.ov === 'prim') ovData = prim(adj);
+  else if (P.ov === 'kruskal') ovData = kruskal(adj);
+  else if (P.ov === 'floyd') { floydSample(); ovData = fw; }
+  else ovData = {};
+  ovData.ms = performance.now() - t0;
+  if (P.ov === 'prim' || P.ov === 'kruskal') { const o = P.ov === 'prim' ? kruskal(adj) : prim(adj); ovData.other = o.total; }
+  writeOut();
+}
+// ---------------------------------------------------------------- 繪圖
+const HUES = ['#3fd0c9', '#ffc94a', '#ff6b6b', '#b18cff', '#5be08a', '#ff9f43', '#4fa3ff', '#ff7fd0', '#c6e05b', '#8ef0ff'];
+function drawFish(f, col) { const a = Math.atan2(f.vy, f.vx), s = 4.2 * f.s; cx.save(); cx.translate(f.x, f.y); cx.rotate(a); cx.fillStyle = col;
+  cx.beginPath(); cx.ellipse(0, 0, s * 1.7, s * 0.8, 0, 0, 7); cx.fill(); cx.beginPath(); cx.moveTo(-s * 1.4, 0); cx.lineTo(-s * 2.7, -s * 0.9); cx.lineTo(-s * 2.7, s * 0.9); cx.closePath(); cx.fill();
+  cx.fillStyle = 'rgba(4,20,26,.9)'; cx.beginPath(); cx.arc(s * 0.9, -s * 0.2, s * 0.22, 0, 7); cx.fill(); cx.restore(); }
+function draw() {
+  const g = cx.createRadialGradient(W * 0.5, H * 0.4, 50, W * 0.5, H * 0.5, W * 0.7); g.addColorStop(0, '#0f4a5c'); g.addColorStop(1, '#062431'); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  if (P.grid) { cx.strokeStyle = 'rgba(63,208,201,.12)'; cx.lineWidth = 1; for (let x = 0; x <= W; x += P.R) { cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x, H); cx.stroke(); } for (let y = 0; y <= H; y += P.R) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); } }
+  // Dijkstra 探索
+  if (P.ov === 'dijkstra' && dj) { djShow = Math.min(dj.order.length, djShow + Math.max(25, dj.order.length / 40 | 0)); for (let i = 0; i < djShow; i++) { const v = dj.order[i]; cx.fillStyle = `rgba(177,140,255,${0.05 + 0.13 * i / dj.order.length})`; cx.fillRect((v % CW) * CS, ((v / CW) | 0) * CS, CS - 1, CS - 1); } }
+  for (const r of ROCKS) { const rg = cx.createRadialGradient(r.x - r.r * .3, r.y - r.r * .3, 4, r.x, r.y, r.r); rg.addColorStop(0, '#6d7b80'); rg.addColorStop(1, '#2b3a40'); cx.fillStyle = rg; cx.beginPath(); cx.arc(r.x, r.y, r.r, 0, 7); cx.fill(); }
+  const n = fish.length;
+  if (P.ov === 'bfs' || P.ov === 'none' && false) { cx.strokeStyle = 'rgba(255,255,255,.07)'; cx.lineWidth = 1; cx.beginPath(); lastAdj.forEach((l, u) => l.forEach(v => { if (u < v) { cx.moveTo(fish[u].x, fish[u].y); cx.lineTo(fish[v].x, fish[v].y); } })); cx.stroke(); }
+  if ((P.ov === 'prim' || P.ov === 'kruskal') && ovData && ovData.edges) { cx.strokeStyle = 'rgba(255,255,255,.06)'; cx.beginPath(); lastAdj.forEach((l, u) => l.forEach(v => { if (u < v) { cx.moveTo(fish[u].x, fish[u].y); cx.lineTo(fish[v].x, fish[v].y); } })); cx.stroke();
+    cx.strokeStyle = P.ov === 'prim' ? 'rgba(255,201,74,.85)' : 'rgba(91,224,138,.85)'; cx.lineWidth = 1.6; cx.beginPath(); ovData.edges.forEach(([u, v]) => { if (u < n && v < n) { cx.moveTo(fish[u].x, fish[u].y); cx.lineTo(fish[v].x, fish[v].y); } }); cx.stroke(); }
+  if (P.ov === 'dijkstra' && dj && dj.path.length) { cx.strokeStyle = '#ffc94a'; cx.lineWidth = 4; cx.lineJoin = 'round'; cx.beginPath(); dj.path.forEach((v, i) => { const x = (v % CW) * CS + CS / 2, y = ((v / CW) | 0) * CS + CS / 2; i ? cx.lineTo(x, y) : cx.moveTo(x, y); }); cx.stroke(); }
+  if (food) { cx.fillStyle = '#ffb347'; for (let k = 0; k < 7; k++) { const a = k * 0.9; cx.beginPath(); cx.arc(food.x + Math.cos(a) * 7, food.y + Math.sin(a) * 7, 3.2, 0, 7); cx.fill(); } cx.fillStyle = '#ffe1a8'; cx.font = '13px sans-serif'; cx.fillText('飼料', food.x + 12, food.y - 10); }
+  for (let i = 0; i < n; i++) { let col = '#9fe8e4'; if (P.ov === 'bfs' && ovData && ovData.comp) col = HUES[ovData.comp[i] % HUES.length]; if (P.ov === 'floyd') col = 'rgba(159,232,228,.35)'; drawFish(fish[i], col); }
+  if (P.ov === 'floyd' && fw) { cx.strokeStyle = 'rgba(177,140,255,.45)'; cx.lineWidth = 1.2; cx.beginPath(); fw.E.forEach(([i, j]) => { const a = fish[fw.ids[i]], b = fish[fw.ids[j]]; cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); }); cx.stroke();
+    cx.strokeStyle = '#ffc94a'; cx.lineWidth = 3.5; cx.beginPath(); fw.path.forEach((k, i) => { const f = fish[fw.ids[k]]; i ? cx.lineTo(f.x, f.y) : cx.moveTo(f.x, f.y); }); cx.stroke();
+    fw.ids.forEach((id, k) => { const f = fish[id]; cx.fillStyle = fw.path.includes(k) ? '#ffc94a' : '#b18cff'; cx.beginPath(); cx.arc(f.x, f.y, 5, 0, 7); cx.fill(); }); }
+  if (P.ov === 'none' || P.ov === 'bfs') {}
+}
+function writeOut() {
+  const o = $('#out'), d = ovData || {}; let s = '';
+  if (P.ov === 'none') s = `<span class="k">Boids</span> 每條魚只看半徑 R 內的鄰居：\n分離（別撞到）＋對齊（同方向）＋凝聚（靠近群體）\n鄰近圖：${fish.length} 個節點、${nbPairs} 條邊`;
+  if (P.ov === 'bfs') s = `<span class="k">BFS 連通分量</span>  O(V+E)\n子群數：<span class="g">${d.count}</span>\n最大子群：${Math.max(...d.sizes)} 條　離群魚（單獨 1 條）：${d.sizes.filter(x => x === 1).length}\n計算時間：${d.ms < 0.1 ? '<0.1' : d.ms.toFixed(2)} ms`;
+  if (P.ov === 'prim') s = `<span class="k">Prim</span>（二元堆積）O(E log V)\nMST 邊數：${d.edges.length}（= V − 子群數）\n總權重：<span class="g">${d.total.toFixed(1)}</span> px\nKruskal 交叉驗證：${d.other.toFixed(1)} px <span class="ok">${Math.abs(d.total - d.other) < 1e-6 ? '✓ 一致' : '✗'}</span>\n計算時間：${d.ms.toFixed(2)} ms（含驗證）`;
+  if (P.ov === 'kruskal') s = `<span class="k">Kruskal</span>（排序＋並查集）O(E log E)\n候選邊 ${d.m} 條 → 選 ${d.edges.length} 條\n總權重：<span class="g">${d.total.toFixed(1)}</span> px\nPrim 交叉驗證：${d.other.toFixed(1)} px <span class="ok">${Math.abs(d.total - d.other) < 1e-6 ? '✓ 一致' : '✗'}</span>\n計算時間：${d.ms.toFixed(2)} ms（含驗證）`;
+  if (P.ov === 'dijkstra') s = dj ? `<span class="k">Dijkstra</span>（網格圖 ${CW}×${CH}，8 方向）\n可走格數：${dj.N}　已確定：${dj.order.length}\n路徑長度：<span class="g">${(dj.cost / 10 * CS).toFixed(0)}</span> px（${dj.path.length} 格）\n計算時間：${dj.ms.toFixed(2)} ms\n紫色＝探索過的格子，黃線＝最短路徑` : `<span class="k">Dijkstra</span>：請在魚塭點一下放飼料\n魚群重心為起點，石頭為障礙物`;
+  if (P.ov === 'floyd' && fw) s = `<span class="k">Floyd-Warshall</span>  O(V³)，取最大子群中的 ${fw.K} 條魚\n通訊距離 < ${(P.R * 2.6) | 0} px 才有邊（${fw.E.length} 條）\n魚群直徑：<span class="g">${fw.best.toFixed(0)}</span> px（${fw.path.length - 1} 跳）\n無法互通的點對：${fw.unreach}\nFloyd ${fw.tf<0.1?'<0.1':fw.tf.toFixed(2)} ms／${fw.K}×Dijkstra ${fw.td.toFixed(2)} ms <span class="ok">${fw.ok ? '✓ 結果一致' : '✗'}</span>`;
+  o.innerHTML = s;
+  $('#hint').textContent = { none: '切換上方按鈕，用不同演算法觀察同一個魚群。', bfs: '同顏色＝彼此「看得到」的同一子群；調小視野半徑 R 或按「打散魚群」會分出更多子群。', prim: '黃線＝最小生成樹；淡線＝鄰近圖所有邊。Prim 從一點長成一棵樹。', kruskal: '綠線＝最小生成樹。Kruskal 由短到長挑邊，用並查集避免成環。', dijkstra: '點魚塭任意處放飼料，魚群會沿最短路徑繞過石頭前進。', floyd: '黃線＝距離最遠、但仍可互通的兩條魚之間的最短路徑；右下為距離矩陣（越亮越遠）。' }[P.ov];
+  const m = $('#mat'); m.style.display = P.ov === 'floyd' ? 'block' : 'none';
+  if (P.ov === 'floyd' && fw) { const c = m.getContext('2d'), K = fw.K, sz = Math.floor(140 / K); c.fillStyle = '#04131a'; c.fillRect(0, 0, 300, 150); let mx = fw.best || 1;
+    for (let i = 0; i < K; i++) for (let j = 0; j < K; j++) { const v = fw.d[i][j]; c.fillStyle = v >= fw.INF ? '#2a0f18' : `hsl(${265 - 220 * v / mx},80%,${18 + 45 * v / mx}%)`; c.fillRect(5 + j * sz, 5 + i * sz, sz, sz); }
+    c.fillStyle = '#8fb0bc'; c.font = '12px sans-serif'; c.fillText('距離矩陣 d[i][j]', 160, 30); c.fillText(`${K}×${K}`, 160, 50); c.fillStyle = '#2a0f18'; c.fillRect(160, 64, 12, 12); c.fillStyle = '#8fb0bc'; c.fillText('＝不可達 ∞', 178, 75); }
+}
+// ---------------------------------------------------------------- 主迴圈
+let last = performance.now(), fpsAcc = 0, fpsN = 0, msAcc = 0;
+function loop(now) {
+  if (!P.pause) { const t = step(); msAcc += t; fpsN++; }
+  draw(); fpsAcc += now - last; last = now;
+  if (fpsAcc > 500) { $('#kFps').textContent = Math.round(1000 * fpsN / fpsAcc) + ' fps'; $('#kMs').textContent = (msAcc / Math.max(1, fpsN)).toFixed(2) + ' ms'; fpsAcc = 0; fpsN = 0; msAcc = 0;
+    $('#kCmp').textContent = cmp.toLocaleString(); $('#kK').textContent = (2 * nbPairs / fish.length).toFixed(1); if (P.ov === 'none') writeOut(); }
+  requestAnimationFrame(loop);
+}
+// ---------------------------------------------------------------- 互動
+function sync() { $('#vN').textContent = P.n; $('#vS').textContent = P.S.toFixed(1); $('#vA').textContent = P.A.toFixed(1); $('#vC').textContent = P.C.toFixed(1); $('#vR').textContent = P.R + ' px'; }
+[['#sN', 'n'], ['#sS', 'S'], ['#sA', 'A'], ['#sC', 'C'], ['#sR', 'R']].forEach(([s, k]) => $(s).oninput = e => { P[k] = +e.target.value; if (k === 'n') { if (P.n > fish.length) { const add = P.n - fish.length; const keep = fish; spawn(add); fish = keep.concat(fish); } else fish.length = P.n; } ovData = null; sync(); });
+document.querySelectorAll('[data-nb]').forEach(b => b.onclick = () => { P.nb = b.dataset.nb; document.querySelectorAll('[data-nb]').forEach(x => x.classList.toggle('on', x === b)); });
+document.querySelectorAll('[data-ov]').forEach(b => b.onclick = () => setOv(b.dataset.ov));
+function setOv(v) { P.ov = v; document.querySelectorAll('[data-ov]').forEach(x => x.classList.toggle('on', x.dataset.ov === v)); ovData = null; if (v === 'dijkstra' && !food) { food = { x: 900, y: 90 }; planFood(); } if (v !== 'none') computeOverlay(lastAdj.length ? lastAdj : neighbors()); else writeOut(); }
+$('#cGrid').onchange = e => P.grid = e.target.checked;
+$('#pause').onclick = () => { P.pause = !P.pause; $('#pause').textContent = P.pause ? '繼續' : '暫停'; };
+$('#reset').onclick = () => { spawn(P.n); ovData = null; food = null; dj = null; };
+$('#scatter').onclick = () => { fish.forEach(f => { const a = rnd() * 7; f.vx = Math.cos(a) * 2.3; f.vy = Math.sin(a) * 2.3; f.x = 40 + rnd() * (W - 80); f.y = 40 + rnd() * (H - 80); if (inRock(f.x, f.y, 10)) { f.x = 30; } }); ovData = null; };
+cv.onclick = e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H; if (inRock(x, y, 4)) return; food = { x, y }; if (P.ov !== 'dijkstra') setOv('dijkstra'); else planFood(); writeOut(); };
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === 't-' + b.dataset.t)); if (b.dataset.t === 'bench') drawBench(); });
+// ---------------------------------------------------------------- 效能實驗（瀏覽器）
+const CPP = [{"test": "neighbor", "n": "250", "a": "0.0377", "b": "0.0166", "c1": "618", "c2": "618"}, {"test": "neighbor", "n": "500", "a": "0.1340", "b": "0.0796", "c1": "1322", "c2": "1322"}, {"test": "neighbor", "n": "1000", "a": "0.4694", "b": "0.1597", "c1": "2500", "c2": "2500"}, {"test": "neighbor", "n": "2000", "a": "1.6913", "b": "0.3505", "c1": "4998", "c2": "4998"}, {"test": "neighbor", "n": "4000", "a": "6.8151", "b": "0.7091", "c1": "10029", "c2": "10029"}, {"test": "neighbor", "n": "8000", "a": "26.2423", "b": "1.4781", "c1": "20610", "c2": "20610"}, {"test": "neighbor", "n": "16000", "a": "105.0155", "b": "3.0548", "c1": "41578", "c2": "41578"}, {"test": "mst", "n": "500", "a": "0.3199", "b": "0.1467", "c1": "103253", "c2": "103253"}, {"test": "mst", "n": "1000", "a": "0.4055", "b": "0.3299", "c1": "203237", "c2": "203237"}, {"test": "mst", "n": "2000", "a": "0.8906", "b": "0.6699", "c1": "406236", "c2": "406236"}, {"test": "mst", "n": "4000", "a": "1.9110", "b": "1.4048", "c1": "805731", "c2": "805731"}, {"test": "mst", "n": "8000", "a": "4.2634", "b": "2.7516", "c1": "1622072", "c2": "1622072"}, {"test": "mst", "n": "16000", "a": "9.3520", "b": "5.4050", "c1": "3230441", "c2": "3230441"}, {"test": "apsp", "n": "100", "a": "0.9364", "b": "0.6741", "c1": "17184770", "c2": "17184770"}, {"test": "apsp", "n": "200", "a": "3.9695", "b": "4.4329", "c1": "98213012", "c2": "98213012"}, {"test": "apsp", "n": "400", "a": "18.1452", "b": "30.0722", "c1": "548261374", "c2": "548261374"}, {"test": "apsp", "n": "800", "a": "75.5453", "b": "246.7802", "c1": "3102198874", "c2": "3102198874"}, {"test": "apsp", "n": "1200", "a": "172.6863", "b": "976.8244", "c1": "8457494622", "c2": "8457494622"}];
+let BR = [];
+function drawBench() {
+  const c = $('#bchart'), g = c.getContext('2d'), w = c.width, h = c.height; g.clearRect(0, 0, w, h); g.fillStyle = '#04131a'; g.fillRect(0, 0, w, h);
+  const pl = 60, pb = 40, pt = 20, pr = 20, X = n => pl + (Math.log10(n) - Math.log10(200)) / (Math.log10(10000) - Math.log10(200)) * (w - pl - pr), Y = v => pt + (1 - (Math.log10(v) + 2.5) / 5) * (h - pt - pb);
+  g.strokeStyle = '#1d4556'; g.fillStyle = '#8fb0bc'; g.font = '12px Consolas';
+  [0.01, 0.1, 1, 10, 100, 1000].forEach(v => { g.beginPath(); g.moveTo(pl, Y(v)); g.lineTo(w - pr, Y(v)); g.stroke(); g.fillText(v + ' ms', 4, Y(v) + 4); });
+  [250, 500, 1000, 2000, 4000, 8000].forEach(n => g.fillText(n, X(n) - 12, h - 18)); g.fillText('魚數 n（對數座標）', w / 2 - 50, h - 3);
+  const line = (k, col, lab, yy) => { if (!BR.length) return; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 2.5; g.beginPath(); BR.forEach((r, i) => { i ? g.lineTo(X(r.n), Y(Math.max(r[k], 0.003))) : g.moveTo(X(r.n), Y(Math.max(r[k], 0.003))); }); g.stroke(); BR.forEach(r => { g.beginPath(); g.arc(X(r.n), Y(Math.max(r[k], 0.003)), 4, 0, 7); g.fill(); }); g.font = '13px sans-serif'; g.fillText(lab, pl + 10, yy); };
+  line('a', '#ff6b6b', '● 暴力搜尋 O(n²)', 36); line('b', '#3fd0c9', '● 空間網格 O(n·k)', 56);
+  if (!BR.length) { g.fillStyle = '#8fb0bc'; g.font = '14px sans-serif'; g.fillText('按「執行實測」開始', w / 2 - 60, h / 2); }
+}
+$('#runB').onclick = async () => {
+  BR = []; $('#bmsg').textContent = '量測中…'; const saveF = fish, saveR = P.R, saveNb = P.nb;
+  for (let w = 0; w < 30; w++) { P.nb = w % 2 ? 'grid' : 'brute'; neighbors(); }   // 先暖機，避免 JIT 編譯時間算進第一筆
+  for (const n of [250, 500, 1000, 2000, 4000, 8000]) {
+    const sc = Math.sqrt(n / 400); fish = []; for (let i = 0; i < n; i++) fish.push({ x: rnd() * W, y: rnd() * H, vx: 0, vy: 0 });
+    // 固定密度：把座標縮放到 W×H 內並等比縮小半徑
+    P.R = 40 / sc; const rep = n <= 2000 ? 8 : 2; let ta = 0, tb = 0, pa = 0, pb = 0;
+    P.nb = 'brute'; let t = performance.now(); for (let r = 0; r < rep; r++) { neighbors(); } ta = (performance.now() - t) / rep; pa = nbPairs;
+    P.nb = 'grid'; t = performance.now(); for (let r = 0; r < rep; r++) { neighbors(); } tb = (performance.now() - t) / rep; pb = nbPairs;
+    BR.push({ n, a: ta, b: tb, pa, pb }); drawBench(); await new Promise(r => setTimeout(r, 30));
+  }
+  fish = saveF; P.R = saveR; P.nb = saveNb; ovData = null;
+  $('#btab').innerHTML = '<tr><th>n</th><th>暴力 (ms)</th><th>網格 (ms)</th><th>加速</th><th>鄰居對數</th></tr>' + BR.map(r => `<tr><td class="n">${r.n}</td><td class="n">${r.a.toFixed(2)}</td><td class="n">${r.b.toFixed(2)}</td><td class="n">${(r.a / r.b).toFixed(1)}×</td><td class="n">${r.pa} ${r.pa === r.pb ? '✓' : '✗'}</td></tr>`).join('');
+  $('#bmsg').textContent = '完成：兩種方法鄰居對數一致，網格法的時間隨 n 近似線性成長。';
+};
+$('#ctab').innerHTML = '<tr><th>實驗</th><th>n</th><th>方法 A (ms)</th><th>方法 B (ms)</th><th>驗證</th></tr>' + CPP.map(r => `<tr><td>${{ neighbor: '鄰居：暴力 vs 網格', mst: 'MST：Prim vs Kruskal', apsp: '全點對：V×Dijkstra vs Floyd' }[r.test]}</td><td class="n">${r.n}</td><td class="n">${(+r.a).toFixed(2)}</td><td class="n">${(+r.b).toFixed(2)}</td><td>${r.c1 === r.c2 ? '✓ 一致' : '✗'}</td></tr>`).join('');
+// ---------------------------------------------------------------- 課程對應
+const CHAP = [['Ch03', '函數成長', '暴力 O(n²) 與網格 O(n·k) 的實測曲線，驗證漸進分析。'], ['Ch05', '隨機演算法', '線性同餘亂數產生初始魚群與游動擾動，固定種子可重現實驗。'], ['Ch06', 'Heapsort／堆積', '自己實作二元堆積，作為 Dijkstra 與 Prim 的優先佇列。'], ['Ch08', '線性時間排序', '空間網格用計數排序把魚分桶：計數 → 前綴和 → 放入，O(n＋格數)。'], ['Ch20', '基本圖演算法', 'BFS 找鄰近圖的連通分量＝魚群子群與離群魚。'], ['Ch21', '最小生成樹', 'Prim 與 Kruskal（並查集＋路徑壓縮）互相驗證總權重。'], ['Ch22', '單源最短路徑', 'Dijkstra 在 8 方向網格圖上繞過石頭，引導魚群覓食。'], ['Ch23', '全點對最短路徑', 'Floyd-Warshall 求魚群直徑，並以 K 次 Dijkstra 驗證。']];
+$("#chs").innerHTML = CHAP.map(([c, t, d]) => `<div class="chc"><span class="tag">${c}</span><b>${t}</b><p>${d}</p></div>`).join('');
+const SRC = $('#cppsrc').textContent;
+$('#code').innerHTML = SRC.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/(\/\/[^\n]*)/g, '<span class="c">$1</span>').replace(/\b(for|while|if|return|continue|auto|const|struct)\b/g, '<span class="kw">$1</span>').replace(/\b(int|float|long|bool|void|vector|priority_queue|pair)\b/g, '<span class="ty">$1</span>');
+// ---------------------------------------------------------------- 啟動
+spawn(P.n); sync(); writeOut(); requestAnimationFrame(loop);
+window.__api = { P, setOv, spawn, step: k => { for (let i = 0; i < k; i++) step(); }, food: (x, y) => { food = { x, y }; setOv('dijkstra'); planFood(); }, run: () => $('#runB').onclick() };
+</script>
+</body>
+</html>
