@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>資料結構實作展示｜停車場計費與自動販賣機</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><h1>資料結構實作展示</h1><span class="sub">停車場計費系統 · 自動販賣機 · 運算式轉換 · 知識圖譜　｜　張育嘉 B2202803</span></div>
+  <nav id="nav">
+    <button data-t="home" class="on">系統總覽</button><button data-t="graph">知識圖譜</button>
+    <button data-t="parking">停車場計費</button><button data-t="vending">自動販賣機</button><button data-t="expr">運算式轉換</button>
+  </nav>
+</div></header>
+<main class="wrap">
+
+<section class="tab on" id="t-home">
+  <div class="card">
+    <h2>作品說明</h2>
+    <p>本作品整理資料結構課程的三份作業：停車場計費系統流程、自動販賣機系統流程，以及資料結構知識圖譜。原作業以流程圖與文字說明系統運作，本作品將流程實作成可操作的網頁，並在每一個步驟標出所使用的資料結構與時間複雜度。</p>
+    <table class="t">
+      <tr><th>模組</th><th>原作業內容</th><th>實作的資料結構</th><th>操作重點</th></tr>
+      <tr><td>停車場計費</td><td>入場、離場、車牌比對、計費、付款流程圖</td><td>雜湊表、最小堆積、佇列</td><td>車牌查詢 O(1)、最近空位 O(log n)、與循序搜尋的效能比較</td></tr>
+      <tr><td>自動販賣機</td><td>投幣、選擇、庫存判斷、出貨、找零流程圖</td><td>有限狀態機、陣列、動態規劃、環狀佇列</td><td>貪婪法與動態規劃找零的差異、出貨前檢查能否找零</td></tr>
+      <tr><td>運算式轉換</td><td>知識圖譜「應用與轉換」主軸</td><td>堆疊</td><td>中序轉後序／前序的逐步動畫與後序求值</td></tr>
+      <tr><td>知識圖譜</td><td>資料結構智慧圖譜（五大主軸）</td><td>圖（力導向排版）</td><td>點選節點跳到對應的互動實作</td></tr>
+    </table>
+  </div>
+  <div class="card figure"><h2 style="text-align:left">系統架構圖</h2><img src="docs/architecture.svg" alt="系統架構圖"><div class="cap">圖 1　停車場計費與自動販賣機系統架構</div></div>
+  <div class="card figure"><h2 style="text-align:left">運作腳本圖</h2><img src="docs/scenario.svg" alt="運作腳本圖"><div class="cap">圖 2　運作腳本：A 車輛入場、B 車輛離場計費、C 販賣機購買</div></div>
+</section>
+
+<section class="tab" id="t-graph">
+  <div class="card" style="padding:6px;position:relative">
+    <svg id="g-svg" style="width:100%;height:auto;display:block"></svg>
+    <div class="card" id="g-info" style="position:absolute;top:12px;left:12px;width:260px;box-shadow:0 2px 8px rgba(0,0,0,.08)"></div>
+  </div>
+  <p class="mute">節點依原作業「資料結構智慧圖譜」建立；虛線黃色節點為本作品實作時延伸使用的結構。節點可拖曳，粗框節點可點選前往實作。</p>
+</section>
+
+<section class="tab" id="t-parking">
+  <div class="grid g-l">
+    <div>
+      <div class="card">
+        <h2>停車場（20 個車位，編號越小越靠近入口）</h2>
+        <div class="row"><span class="pill">模擬時間 <b id="p-clock"></b></span><span class="pill">空位 <b id="p-free"></b></span>
+          <button class="btn" data-adv="30">+30 分</button><button class="btn" data-adv="120">+2 小時</button><button class="btn" data-adv="720">+12 小時</button></div>
+        <div class="row"><input type="text" id="p-plate" placeholder="車牌，例：ABC-1234" style="width:160px">
+          <button class="btn pri" id="p-in">入場</button><button class="btn" id="p-rand">隨機車輛入場</button>
+          <button class="btn" id="p-reset">重設</button></div>
+        <div class="row">離場付款：<select id="p-pay"><option value="card">讀卡機（電子支付）</option><option value="cash">人工收費（現金）</option></select>
+          <label><input type="checkbox" id="p-fail"> 下一台出場車牌辨識失敗</label></div>
+        <div class="lot" id="p-lot"></div>
+        <p class="mute">點選場內車輛即可離場。藍色為一般車、綠色為月租車（TPE-8888、KHH-1688 可自行輸入入場）。費率：前 15 分鐘免費，之後每 30 分鐘 20 元，每 24 小時上限 300 元。</p>
+        <div class="lcd" id="p-fee">點選場內車輛即可離場計費</div>
+      </div>
+      <div class="card"><h2>資料結構狀態</h2>
+        <h3>最小堆積：空車位（陣列表示，堆頂為下一台車的車位）</h3><div class="heap" id="p-heap"></div>
+        <h3>入口佇列（車位滿時排隊）</h3><div class="mono" id="p-queue"></div>
+        <h3>雜湊表：車牌 → 車位（鏈結法）</h3><div id="p-hash"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card"><h2>流程圖（依原作業，目前步驟以黃色標示）</h2><svg id="p-flow" style="width:100%;height:auto"></svg></div>
+      <div class="card"><h2>事件紀錄</h2><div class="log" id="p-log"></div></div>
+    </div>
+  </div>
+  <div class="card"><h2>效能實驗：循序搜尋 vs. 雜湊表</h2>
+    <p class="mute">出口「車牌比對」是最頻繁的操作。若把入場紀錄存在陣列裡逐筆比對，時間為 O(n)；改用雜湊表後平均為 O(1)。</p>
+    <button class="btn pri" id="p-bench-btn">執行實驗</button><div id="p-bench" style="margin-top:8px"></div></div>
+</section>
+
+<section class="tab" id="t-vending">
+  <div class="grid g-l">
+    <div>
+      <div class="card"><h2>自動販賣機</h2>
+        <div class="grid g3" id="v-slots" style="gap:6px"></div>
+        <div class="row" style="margin-top:10px">投入：<button class="btn" data-coin="1">1 元</button><button class="btn" data-coin="5">5 元</button>
+          <button class="btn" data-coin="10">10 元</button><button class="btn" data-coin="50">50 元</button><button class="btn" data-coin="100">100 元紙鈔</button>
+          <span class="pill">已投入 <b id="v-total">0</b> 元</span></div>
+        <div class="row"><button class="btn" id="v-refund">退幣</button><button class="btn" id="v-reset">重設</button>
+          <button class="btn pri" id="v-demo">示範：貪婪法找零失敗</button></div>
+        <div class="lcd" id="v-lcd"></div>
+      </div>
+      <div class="card"><h2>找零：貪婪法 vs. 動態規劃</h2><div id="v-change"></div>
+        <h3>機器零錢庫存（可修改；20 元硬幣流通量少，此處用於示範）</h3><table class="t" id="v-inv"></table></div>
+      <div class="card"><h2>交易紀錄（環狀佇列，保留最近 8 筆）</h2><div class="log" id="v-log"></div></div>
+    </div>
+    <div class="card"><h2>流程圖（改良版，目前步驟以黃色標示）</h2><svg id="v-flow" style="width:100%;height:auto"></svg>
+      <p class="mute">與原作業相比有兩處修改（橘色虛線）：一、「金額是否足夠」移到選擇商品之後，因為選擇前無法得知價格；二、出貨前先確認零錢能否找開，避免出貨後才發現無法找零。</p></div>
+  </div>
+</section>
+
+<section class="tab" id="t-expr">
+  <div class="card"><h2>中序 → 後序／前序（堆疊）</h2>
+    <div class="row"><input type="text" id="x-in" value="A+B*(C-D)/E" style="width:320px" class="mono">
+      <input type="text" id="x-vars" value="A=2,B=6,C=7,D=3,E=4" style="width:220px" class="mono" title="變數值">
+      <button class="btn pri" id="x-run">轉換</button></div>
+    <div class="row mute">範例：<button class="btn" data-ex="A+B*(C-D)/E" data-v="A=2,B=6,C=7,D=3,E=4">課本例題</button>
+      <button class="btn" data-ex="(3+4)*5-6/2">數字運算</button><button class="btn" data-ex="2^3^2">右結合 ^</button>
+      <button class="btn" data-ex="A*(B+C)-D/(E-F)" data-v="A=3,B=1,C=2,D=8,E=6,F=2">巢狀括號</button></div>
+    <div class="kv" style="margin-top:8px"><b>後序 Postfix</b><span class="mono" id="x-post"></span><b>前序 Prefix</b><span class="mono" id="x-pre"></span><b>求值結果</b><span class="mono" id="x-val"></span></div>
+  </div>
+  <div class="grid" style="grid-template-columns:minmax(0,3fr) minmax(0,1fr)">
+    <div class="card"><h2>調度場演算法步驟</h2><table class="t" id="x-steps"></table></div>
+    <div class="card" style="text-align:center"><h2>堆疊</h2><div class="stackviz" id="x-stack"></div>
+      <p class="mute" id="x-now"></p><div class="row" style="justify-content:center"><button class="btn" id="x-prev">◀</button>
+      <button class="btn pri" id="x-play">播放</button><button class="btn" id="x-next">▶</button></div></div>
+  </div>
+  <div class="card"><h2>後序求值步驟</h2><table class="t" id="x-evsteps"></table></div>
+</section>
+</main>
+<footer>資料結構課程作業延伸作品　·　純 HTML／JavaScript，無外部套件　·　<span class="mono">node tests/test_ds.js</span> 執行單元測試</footer>
+<script src="js/ds.js"></script><script src="js/flow.js"></script><script src="js/graph.js"></script>
+<script src="js/parking.js"></script><script src="js/vending.js"></script><script src="js/expr.js"></script>
+<script>
+  const inited = {};
+  function go(t) {
+    document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+    document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('on', s.id === 't-' + t));
+    if (!inited[t]) { inited[t] = 1; ({ graph: () => KGraph.init(go), parking: Parking.init, vending: Vending.init, expr: Expr.init })[t]?.(); }
+    if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t);
+  }
+  document.getElementById('nav').onclick = e => e.target.dataset.t && go(e.target.dataset.t);
+  addEventListener('hashchange', () => go((location.hash || '#home').slice(1)));
+  go((location.hash || '#home').slice(1));
+</script>
+</body>
+</html>
