@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>深度學習期末考｜互動模型實驗室</title>
+<style>
+:root{--bg:#f6f5fb;--card:#fff;--ink:#1f1d33;--mute:#6d6a85;--line:#e6e3f0;--pri:#6c3fd1;--pri2:#efe9fd;--ok:#1f9d6a;--bad:#d64545;--warn:#e08a00;--blue:#2f6fea;--font:"Microsoft JhengHei","Noto Sans TC","PingFang TC",sans-serif;--mono:Consolas,"Cascadia Mono",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px}
+header{background:linear-gradient(120deg,#25144f,#6c3fd1 60%,#9a5be8);color:#fff;padding:18px 28px 0}
+header h1{margin:0;font-size:22px}header p{margin:6px 0 12px;opacity:.85;font-size:13px}
+nav{display:flex;gap:3px;flex-wrap:wrap}nav button{background:transparent;border:0;color:#e7dcff;padding:10px 15px;font:inherit;font-weight:700;cursor:pointer;border-radius:10px 10px 0 0}
+nav button.on{background:var(--bg);color:var(--pri)}
+main{padding:20px 28px;max-width:1500px;margin:0 auto}.tab{display:none}.tab.on{display:block}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:1fr 1fr}.gs{grid-template-columns:360px 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h3{margin:0 0 10px;font-size:15px;display:flex;gap:8px;align-items:center}.card h3 small{color:var(--mute);font-weight:400}
+.q{display:inline-block;background:var(--pri2);color:var(--pri);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:800}
+.sl{margin-bottom:10px}.sl label{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:3px}.sl label b{color:var(--ink);font-family:var(--mono)}
+input[type=range]{width:100%;accent-color:var(--pri)}input[type=number],input[type=text]{width:72px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-family:var(--mono)}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;font-weight:700;color:var(--ink)}
+.btn:hover{border-color:var(--pri);color:var(--pri)}.btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}.btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+canvas{display:block;width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}th{background:#f4f1fb;color:#3d3560}
+.y{color:var(--ok);font-weight:800}.n{color:var(--bad);font-weight:800}
+.note{color:var(--mute);font-size:12.5px;line-height:1.7;margin:8px 0 0}
+.formula{font-family:var(--mono);background:#f7f5fd;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13.5px;line-height:1.7}
+.big{font-size:28px;font-weight:900;color:var(--pri);font-family:var(--mono)}
+.mat{display:inline-grid;gap:2px;vertical-align:middle;margin:4px}.mat i{display:block;width:12px;height:12px;border-radius:2px}
+.shape{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;padding:10px;font-family:var(--mono);font-size:15px}
+.shape .blk{text-align:center}.shape .blk b{display:block;margin-top:4px}
+pre{background:#161328;color:#e4defa;border-radius:10px;padding:12px 14px;font:13px/1.55 var(--mono);overflow:auto;margin:0}
+pre .ln{color:#6b628f;user-select:none;margin-right:10px}pre .bug{background:rgba(214,69,69,.35);display:inline-block;width:100%}pre .fix{background:rgba(31,157,106,.35);display:inline-block;width:100%}
+pre .c{color:#8f86b5}pre .k{color:#ff9e64}pre .s{color:#9ece6a}
+.out{background:#0e0c1a;color:#bfb6e6;border-radius:10px;padding:10px 14px;font:12.5px/1.6 var(--mono);margin-top:10px;min-height:60px;white-space:pre-wrap}
+.out .e{color:#ff8080}.out .g{color:#7be3a8}
+.ans{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.ans summary{cursor:pointer;padding:10px 14px;font-weight:700;background:#faf9fe;list-style:none}.ans summary::-webkit-details-marker{display:none}
+.ans summary:before{content:"▸ ";color:var(--pri)}.ans[open] summary:before{content:"▾ "}
+.ans div{padding:10px 16px 12px;line-height:1.8}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--pri);color:#fff;font-weight:800;font-family:var(--mono)}
+.bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding:6px 4px;border-bottom:1px solid var(--line)}
+.bars div{flex:1;text-align:center;font-size:12px;font-family:var(--mono)}.bars div i{display:block;background:var(--pri);border-radius:6px 6px 0 0;margin-top:3px;transition:height .25s}
+@media(max-width:1000px){.g2,.gs,.g3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>深度學習期末考｜互動模型實驗室</h1><p>感知機・激活函數・矩陣運算・損失函數・數值微分與梯度下降・計算圖反向傳播・Softmax-with-Loss・TwoLayerNet 除錯</p>
+<nav id="tabs"><button class="on" data-t="perc">① 感知機與 XOR</button><button data-t="act">② 激活函數</button><button data-t="mat">③ 矩陣形狀</button><button data-t="graph">④ 計算圖</button><button data-t="loss">⑤ 損失函數</button><button data-t="gd">⑥ 梯度下降</button><button data-t="dbg">⑦ TwoLayerNet 除錯</button><button data-t="ans">⑧ 考題解答</button></nav></header>
+<main>
+
+<!-- ① 感知機 -->
+<section class="tab on" id="t-perc"><div class="grid gs">
+  <div class="card"><h3>單層感知機 <span class="q">選擇 1</span></h3>
+    <div class="sl"><label>邏輯閘</label><select id="gate"><option>AND</option><option>OR</option><option>NAND</option><option>XOR</option></select></div>
+    <div class="sl"><label>權重 w1<b id="vw1"></b></label><input type="range" id="w1" min="-1" max="1" step=".05"></div>
+    <div class="sl"><label>權重 w2<b id="vw2"></b></label><input type="range" id="w2" min="-1" max="1" step=".05"></div>
+    <div class="sl"><label>偏權值 b<b id="vb"></b></label><input type="range" id="b" min="-1" max="1" step=".05"></div>
+    <div class="btns"><button class="btn" id="pdef">套用參考參數</button><button class="btn pri" id="mlp">用兩層感知機解 XOR</button></div>
+    <div class="formula">y = 1　若 w1·x1 + w2·x2 + b &gt; 0<br>y = 0　其他</div>
+    <p class="note" id="pmsg"></p></div>
+  <div class="grid g2"><div class="card"><h3>輸入空間 <small>陰影＝輸出 1 的區域</small></h3><canvas id="pc" height="380"></canvas></div>
+    <div class="card"><h3>真值表</h3><div id="ptab"></div><div id="mlpbox" style="margin-top:12px"></div></div></div>
+</div></section>
+
+<!-- ② 激活函數 -->
+<section class="tab" id="t-act"><div class="grid g2">
+  <div class="card"><h3>激活函數 <span class="q">選擇 3</span><span class="q">填空 2</span></h3>
+    <div class="btns" id="actsel"></div><canvas id="ac" height="320"></canvas>
+    <div class="sl"><label>輸入 x<b id="vx"></b></label><input type="range" id="ax" min="-5" max="5" step=".1" value="1"></div><div id="aval" class="formula"></div></div>
+  <div class="card"><h3>沒有非線性＝只有一層線性 <span class="q">選擇 2</span></h3>
+    <div class="btns"><button class="btn pri" data-h="id">隱藏層用恆等函數</button><button class="btn" data-h="relu">隱藏層用 ReLU</button><button class="btn" data-h="sig">隱藏層用 Sigmoid</button></div>
+    <canvas id="lc" height="260"></canvas><p class="note" id="lmsg"></p>
+    <h3 style="margin-top:14px">Softmax <span class="q">選擇 3(C)</span><small>修改輸出層分數（logits）</small></h3>
+    <div id="logits" class="btns"></div><div class="bars" id="smbars"></div><div class="formula" id="smf"></div></div>
+</div></section>
+
+<!-- ③ 矩陣形狀 -->
+<section class="tab" id="t-mat"><div class="grid g2">
+  <div class="card"><h3>矩陣乘法形狀檢查 <span class="q">選擇 4</span><span class="q">填空 1</span></h3>
+    <div class="shape"><div>A = (<input type="number" id="ar" value="3" min="1" max="12">, <input type="number" id="ac2" value="2" min="1" max="12">)</div><div>B = (<input type="number" id="br" value="2" min="1" max="12">, <input type="number" id="bc" value="4" min="1" max="12">)</div></div>
+    <div class="shape" id="matviz"></div><div class="formula" id="matmsg"></div>
+    <p class="note">NumPy 的矩陣乘積用 <b>np.dot(A, B)</b>（或 A @ B）；A * B 是對應元素相乘。規則：A 的欄數必須等於 B 的列數，結果為 (A 的列數, B 的欄數)。</p></div>
+  <div class="card"><h3>單層神經網路的形狀 <span class="q">簡答 1</span></h3>
+    <div class="sl"><label>批次大小 N<b id="vn">1</b></label><input type="range" id="bn" min="1" max="100" value="1"></div>
+    <div class="shape" id="nnshape"></div><div class="formula" id="nnmsg"></div>
+    <p class="note">權重 W 的形狀只由「輸入特徵數 784」與「輸出類別數 10」決定，與一次輸入幾張影像無關；批次大小只影響 X 與 Y 的第一維。加上偏權值時 A = X·W + B，B 的形狀為 (10,)，會自動廣播到每一列。</p></div>
+</div></section>
+
+<!-- ④ 計算圖 -->
+<section class="tab" id="t-graph"><div class="grid gs">
+  <div class="card"><h3>計算圖設定 <span class="q">選擇 5</span><span class="q">簡答 2</span></h3>
+    <div class="btns"><button class="btn pri" data-g="apple">蘋果（考題）</button><button class="btn" data-g="fruit">蘋果＋橘子（加法節點）</button></div>
+    <div id="ginputs"></div>
+    <div class="btns"><button class="btn ok" id="fwd">▶ 正向傳播</button><button class="btn pri" id="bwd">◀ 反向傳播</button><button class="btn" id="greset">重設</button></div>
+    <div class="formula" id="grule"></div><p class="note" id="gmsg"></p></div>
+  <div class="card"><h3>計算圖 <small>上方黑字＝正向值，下方紅字＝反向傳回的梯度（總金額對該變數的偏微分）</small></h3><svg id="gsvg" viewBox="0 0 920 420" style="width:100%"></svg></div>
+</div></section>
+
+<!-- ⑤ 損失函數 -->
+<section class="tab" id="t-loss"><div class="grid g2">
+  <div class="card"><h3>MSE 與交叉熵 <span class="q">填空 3</span><span class="q">填空 10</span></h3>
+    <div class="btns"><button class="btn pri" id="lex">考題：y=[0.1, 0.9]、t=[0, 1]</button><button class="btn" id="lmn">MNIST 10 類範例</button></div>
+    <div id="lin"></div><div class="formula" id="lout"></div>
+    <p class="note">MSE＝½Σ(y−t)²；CEE＝−Σ t·log(y+δ)，δ=1e-7 避免 log(0)。one-hot 時 CEE 只看正確類別的機率：越接近 1 損失越接近 0。</p></div>
+  <div class="card"><h3>Softmax-with-Loss 的反向傳播 <span class="q">簡答 3</span></h3>
+    <div id="swin" class="btns"></div><div class="sl"><label>正確類別</label><select id="swt"></select></div>
+    <canvas id="swc" height="260"></canvas><div class="formula" id="swf"></div>
+    <p class="note">Softmax 層接交叉熵誤差時，反向傳回的梯度就是 <b>y − t</b>（輸出機率減正確標籤）：差距越大，傳回的修正訊號越大。批次時再除以批次大小。</p></div>
+</div></section>
+
+<!-- ⑥ 梯度下降 -->
+<section class="tab" id="t-gd"><div class="grid g2">
+  <div class="card"><h3>梯度下降 f(x0, x1) = x0² + x1² <span class="q">填空 5</span><span class="q">填空 9</span></h3>
+    <div class="sl"><label>學習率 η<b id="vlr"></b></label><input type="range" id="lr" min="0.01" max="1.1" step="0.01" value="0.1"></div>
+    <div class="sl"><label>步數<b id="vst"></b></label><input type="range" id="st" min="1" max="100" value="20"></div>
+    <div class="btns"><button class="btn" data-lr=".01">η=0.01 太小</button><button class="btn pri" data-lr=".1">η=0.1 適中</button><button class="btn" data-lr=".95">η=0.95 震盪</button><button class="btn" data-lr="1.05">η=1.05 發散</button></div>
+    <canvas id="gdc" height="400"></canvas><div class="formula" id="gdf"></div><p class="note">點擊圖面可改變起點。梯度＝(∂f/∂x0, ∂f/∂x1)＝(2x0, 2x1)，指向函數增加最快的方向，所以權重沿「負梯度」更新：W ← W − η·∂L/∂W。</p></div>
+  <div class="card"><h3>數值微分與誤差 <span class="q">填空 4</span></h3>
+    <div class="formula">f(x) = 0.01x² + 0.1x，在 x = 5 的導數（解析解 0.2）</div>
+    <div class="sl"><label>h = 10^<b id="vh"></b></label><input type="range" id="hh" min="-60" max="-1" value="-4"></div>
+    <div id="ndout" class="formula"></div><canvas id="ndc" height="250"></canvas>
+    <p class="note">中央差分 (f(x+h) − f(x−h)) / 2h 是「數值微分」。h 太大有截斷誤差、h 太小（如 1e-50）會因浮點數捨入變成 0，一般取 h = 1e-4。每個參數都要算兩次 f，參數動輒上百萬時太慢，所以改用反向傳播。</p></div>
+</div></section>
+
+<!-- ⑦ 除錯 -->
+<section class="tab" id="t-dbg"><div class="grid g2">
+  <div class="card"><h3>SimpleTwoLayerNet <span class="q">程式除錯題</span></h3>
+    <div class="btns"><button class="btn" id="showbug">原始程式（含 2 個錯誤）</button><button class="btn ok" id="showfix">修正後</button></div><pre id="code"></pre></div>
+  <div class="card"><h3>執行看看 <small>input 784 → hidden 50 → output 10，輸入 1 張影像</small></h3>
+    <div class="btns"><button class="btn" id="runbug">▶ 執行原始程式</button><button class="btn ok" id="runfix">▶ 執行修正後程式</button></div><div class="out" id="out">按上方按鈕執行</div>
+    <div id="dbgexp" style="margin-top:12px"></div></div>
+</div></section>
+
+<!-- ⑧ 解答 -->
+<section class="tab" id="t-ans"><div class="card"><h3>期末考題解答 <small>點題目展開</small></h3><div id="answers"></div></div></section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+function ctx(cv) { const r = devicePixelRatio || 1, w = cv.clientWidth, h = +(cv.dataset.h ||= cv.getAttribute('height')); cv.width = w * r; cv.height = h * r; cv.style.height = h + 'px'; const c = cv.getContext('2d'); c.scale(r, r); c.font = '12px "Microsoft JhengHei",sans-serif'; return [c, w, h]; }
+const fx = v => (+v).toFixed(Math.abs(v) < .01 && v !== 0 ? 6 : 4).replace(/\.?0+$/, '') || '0';
+
+// =============================================================== ① 感知機
+const GATES = { AND: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 1]], OR: [[0, 0, 0], [1, 0, 1], [0, 1, 1], [1, 1, 1]], NAND: [[0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 0]], XOR: [[0, 0, 0], [1, 0, 1], [0, 1, 1], [1, 1, 0]] };
+const PDEF = { AND: [.5, .5, -.7], OR: [.5, .5, -.2], NAND: [-.5, -.5, .7], XOR: [.5, .5, -.2] };
+let MLP = false;
+const step = (x1, x2, w) => (w[0] * x1 + w[1] * x2 + w[2] > 0 ? 1 : 0);
+function perc() {
+  const g = $('#gate').value, w = [+$('#w1').value, +$('#w2').value, +$('#b').value];
+  $('#vw1').textContent = w[0]; $('#vw2').textContent = w[1]; $('#vb').textContent = w[2];
+  const nand = x => step(x[0], x[1], PDEF.NAND), or = x => step(x[0], x[1], PDEF.OR), and = (a, b) => step(a, b, PDEF.AND);
+  const out = x => (MLP && g === 'XOR') ? and(nand(x), or(x)) : step(x[0], x[1], w);
+  const T = GATES[g], ok = T.every(r => out(r) === r[2]);
+  $('#ptab').innerHTML = `<table><tr><th>x1</th><th>x2</th>${MLP && g === 'XOR' ? '<th>s1=NAND</th><th>s2=OR</th>' : '<th>w·x+b</th>'}<th>輸出 y</th><th>目標</th><th></th></tr>${T.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td>${MLP && g === 'XOR' ? `<td>${nand(r)}</td><td>${or(r)}</td>` : `<td>${(w[0] * r[0] + w[1] * r[1] + w[2]).toFixed(2)}</td>`}<td><b>${out(r)}</b></td><td>${r[2]}</td><td class="${out(r) === r[2] ? 'y' : 'n'}">${out(r) === r[2] ? '✓' : '✗'}</td></tr>`).join('')}</table>`;
+  $('#pmsg').innerHTML = ok ? `<b style="color:var(--ok)">全部正確！</b>${MLP && g === 'XOR' ? '兩層感知機：先算 s1=NAND、s2=OR，再取 y=AND(s1,s2)，就能表示 XOR（非線性）。' : '一條直線就能把 0 和 1 分開，屬於線性可分。'}` : g === 'XOR' ? '<b style="color:var(--bad)">XOR 無論怎麼調整都無法用一條直線分開</b>（(0,1)、(1,0) 為 1，(0,0)、(1,1) 為 0，位於對角）。單層感知機只能表示線性空間，答案為 (C)。按「用兩層感知機解 XOR」。' : '調整權重與偏權值，讓所有列都打勾。';
+  $('#mlpbox').innerHTML = MLP && g === 'XOR' ? '<svg viewBox="0 0 420 150" style="width:100%"><g font-family="Microsoft JhengHei" font-size="14">' + [['x1', 30, 40], ['x2', 30, 110]].map(([t, x, y]) => `<circle cx="${x}" cy="${y}" r="20" fill="#efe9fd" stroke="#6c3fd1"/><text x="${x}" y="${y + 5}" text-anchor="middle">${t}</text>`).join('') + [['NAND', 200, 40], ['OR', 200, 110]].map(([t, x, y]) => `<circle cx="${x}" cy="${y}" r="26" fill="#fff4e0" stroke="#e08a00"/><text x="${x}" y="${y + 5}" text-anchor="middle">${t}</text>`).join('') + '<circle cx="360" cy="75" r="26" fill="#e3f6ee" stroke="#1f9d6a"/><text x="360" y="80" text-anchor="middle">AND</text>' + [[50, 40, 174, 40], [50, 40, 174, 110], [50, 110, 174, 40], [50, 110, 174, 110], [226, 40, 334, 75], [226, 110, 334, 75]].map(([a, b, c, d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#999"/>`).join('') + '<text x="100" y="145" fill="#6d6a85">第 0 層</text><text x="180" y="145" fill="#6d6a85">第 1 層</text><text x="335" y="145" fill="#6d6a85">第 2 層</text></g></svg>' : '';
+  const [c, W, H] = ctx($('#pc')), S = Math.min(W, H) - 60, ox = (W - S) / 2, oy = 20, X = v => ox + (v + .5) / 2 * S, Y = v => oy + S - (v + .5) / 2 * S;
+  const img = c.createImageData(120, 120);
+  for (let j = 0; j < 120; j++) for (let i = 0; i < 120; i++) { const x1 = -.5 + 2 * i / 120, x2 = 1.5 - 2 * j / 120, y = out([x1, x2]), k = 4 * (j * 120 + i); img.data[k] = y ? 108 : 255; img.data[k + 1] = y ? 63 : 255; img.data[k + 2] = y ? 209 : 255; img.data[k + 3] = y ? 55 : 0; }
+  const off = document.createElement('canvas'); off.width = off.height = 120; off.getContext('2d').putImageData(img, 0, 0); c.imageSmoothingEnabled = false; c.drawImage(off, ox, oy, S, S);
+  c.strokeStyle = '#ccc'; c.strokeRect(ox, oy, S, S); c.strokeStyle = '#999'; [0, 1].forEach(v => { c.beginPath(); c.moveTo(X(v), oy); c.lineTo(X(v), oy + S); c.moveTo(ox, Y(v)); c.lineTo(ox + S, Y(v)); c.stroke(); });
+  const line = ww => { if (Math.abs(ww[1]) < 1e-9) { if (!ww[0]) return; const xv = -ww[2] / ww[0]; c.beginPath(); c.moveTo(X(xv), oy); c.lineTo(X(xv), oy + S); c.stroke(); return; } c.beginPath(); c.moveTo(X(-.5), Y((-ww[2] - ww[0] * -.5) / ww[1])); c.lineTo(X(1.5), Y((-ww[2] - ww[0] * 1.5) / ww[1])); c.stroke(); };
+  c.save(); c.beginPath(); c.rect(ox, oy, S, S); c.clip(); c.lineWidth = 2.5; c.strokeStyle = '#6c3fd1';
+  if (MLP && g === 'XOR') { c.strokeStyle = '#e08a00'; line(PDEF.NAND); line(PDEF.OR); } else line(w); c.restore();
+  T.forEach(r => { c.beginPath(); c.arc(X(r[0]), Y(r[1]), 13, 0, 7); c.fillStyle = r[2] ? '#6c3fd1' : '#fff'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#6c3fd1'; c.stroke(); c.fillStyle = r[2] ? '#fff' : '#6c3fd1'; c.font = 'bold 13px sans-serif'; c.fillText(r[2], X(r[0]) - 4, Y(r[1]) + 5); });
+  c.fillStyle = '#6d6a85'; c.font = '12px sans-serif'; c.fillText('x1', ox + S - 14, oy + S + 16); c.fillText('x2', ox - 20, oy + 12); ['0', '1'].forEach((t, v) => { c.fillText(t, X(v) - 3, oy + S + 16); c.fillText(t, ox - 14, Y(v) + 4); });
+}
+function setGate() { const g = $('#gate').value, p = PDEF[g]; $('#w1').value = p[0]; $('#w2').value = p[1]; $('#b').value = p[2]; MLP = false; perc(); }
+$('#gate').onchange = setGate; ['#w1', '#w2', '#b'].forEach(s => $(s).oninput = () => { MLP = false; perc(); }); $('#pdef').onclick = setGate;
+$('#mlp').onclick = () => { $('#gate').value = 'XOR'; MLP = true; perc(); };
+
+// =============================================================== ② 激活函數
+const ACT = { 'Step': [x => x > 0 ? 1 : 0, '#e08a00', 'h(x)=1 (x>0)；0 (x≤0)'], 'Sigmoid': [x => 1 / (1 + Math.exp(-x)), '#6c3fd1', 'h(x)=1/(1+exp(−x))，輸出 0~1'], 'ReLU': [x => Math.max(0, x), '#1f9d6a', 'h(x)=max(0, x)'], 'tanh': [Math.tanh, '#2f6fea', 'h(x)=tanh(x)，輸出 −1~1'], 'Identity': [x => x, '#999', 'h(x)=x（恆等，迴歸輸出層用）'] };
+const ON = new Set(['Sigmoid', 'ReLU', 'Step']);
+$('#actsel').innerHTML = Object.keys(ACT).map(k => `<button class="btn ${ON.has(k) ? 'pri' : ''}" data-a="${k}">${k}</button>`).join('');
+document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { ON.has(b.dataset.a) ? ON.delete(b.dataset.a) : ON.add(b.dataset.a); b.classList.toggle('pri'); act(); });
+function plot(cv, fns, xr = [-5, 5], yr = [-1.2, 5], marks = []) {
+  const [c, W, H] = ctx(cv), p = 34, X = v => p + (v - xr[0]) / (xr[1] - xr[0]) * (W - p - 10), Y = v => 10 + (yr[1] - v) / (yr[1] - yr[0]) * (H - 40);
+  c.strokeStyle = '#eee'; c.fillStyle = '#888'; for (let v = Math.ceil(yr[0]); v <= yr[1]; v++) { c.beginPath(); c.moveTo(p, Y(v)); c.lineTo(W, Y(v)); c.stroke(); c.fillText(v, 8, Y(v) + 4); }
+  for (let v = Math.ceil(xr[0]); v <= xr[1]; v++) { c.fillText(v, X(v) - 4, H - 12); }
+  c.strokeStyle = '#999'; c.beginPath(); c.moveTo(X(0), 10); c.lineTo(X(0), H - 30); c.moveTo(p, Y(0)); c.lineTo(W, Y(0)); c.stroke();
+  fns.forEach(([f, col, lw = 2.5]) => { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); for (let i = 0; i <= 400; i++) { const x = xr[0] + (xr[1] - xr[0]) * i / 400, y = f(x); i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y)); } c.stroke(); c.lineWidth = 1; });
+  marks.forEach(([x, y, col]) => { c.beginPath(); c.arc(X(x), Y(y), 5, 0, 7); c.fillStyle = col; c.fill(); });
+  return [c, X, Y];
+}
+function act() {
+  const x = +$('#ax').value; $('#vx').textContent = x.toFixed(1);
+  const L = [...ON].map(k => [ACT[k][0], ACT[k][1]]), mk = [...ON].map(k => [x, ACT[k][0](x), ACT[k][1]]);
+  const [c] = plot($('#ac'), L, [-5, 5], [-1.2, 5], mk);
+  [...ON].forEach((k, i) => { c.fillStyle = ACT[k][1]; c.fillRect(44 + i * 90, 14, 12, 12); c.fillStyle = '#333'; c.fillText(k, 60 + i * 90, 24); });
+  $('#aval').innerHTML = [...ON].map(k => `${k}(${x.toFixed(1)}) = <b>${ACT[k][0](x).toFixed(4)}</b>　<span style="color:#888">${ACT[k][2]}</span>`).join('<br>');
+}
+$('#ax').oninput = act;
+// 線性疊加
+const W1 = [1.2, -0.8, 0.6, -1.5], B1 = [0.5, 1, -1, 2], W2 = [[.7, -.4, .9, .3], [-.6, .8, .5, -.9], [.4, .6, -.7, .5], [-.3, -.5, .4, .8]], B2 = [.2, -.3, .1, .4], W3 = [.8, -.6, .7, .5];
+let HID = 'id';
+function lin() {
+  const h = { id: v => v, relu: v => Math.max(0, v), sig: v => 1 / (1 + Math.exp(-v)) }[HID];
+  const net = x => { const a1 = W1.map((w, i) => h(w * x + B1[i])); const a2 = W2.map((r, i) => h(r.reduce((s, w, j) => s + w * a1[j], 0) + B2[i])); return a2.reduce((s, v, i) => s + v * W3[i], 0); };
+  plot($('#lc'), [[net, '#6c3fd1', 3]], [-5, 5], [-4, 4]);
+  $('#lmsg').innerHTML = HID === 'id' ? '3 層網路（1→4→4→1）只用恆等函數，輸出仍是一條<b>直線</b>：W3(W2(W1x+b1)+b2) 可合併成 Wx+b，疊再多層也等於一層線性迴歸，答案 (B)。' : `改用 ${HID === 'relu' ? 'ReLU' : 'Sigmoid'} 後，同樣的權重可以表示<b>曲線</b>，這就是非線性激活函數讓「加深層數」有意義的原因。`;
+}
+document.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { HID = b.dataset.h; document.querySelectorAll('[data-h]').forEach(x => x.classList.toggle('pri', x === b)); lin(); });
+// softmax
+let LG = [2.0, 1.0, 0.1];
+function sm() {
+  $('#logits').innerHTML = LG.map((v, i) => `a${i + 1} <input type="number" step=".5" value="${v}" data-i="${i}">`).join('') + ' <button class="btn" id="addl">＋</button>';
+  document.querySelectorAll('#logits input').forEach(i => i.onchange = () => { LG[+i.dataset.i] = +i.value; sm(); });
+  $('#addl').onclick = () => { if (LG.length < 6) LG.push(0); sm(); };
+  const m = Math.max(...LG), e = LG.map(v => Math.exp(v - m)), s = e.reduce((a, b) => a + b, 0), y = e.map(v => v / s);
+  $('#smbars').innerHTML = y.map((v, i) => `<div>${(v * 100).toFixed(1)}%<i style="height:${v * 120}px"></i>y${i + 1}</div>`).join('');
+  $('#smf').innerHTML = `y<sub>k</sub> = exp(a<sub>k</sub> − max) / Σ exp(a<sub>i</sub> − max)　→　總和 = <b>${y.reduce((a, b) => a + b, 0).toFixed(4)}</b>　（減去最大值 ${m} 防止溢位，結果不變）`;
+}
+
+// =============================================================== ③ 矩陣
+function mat() {
+  const [ar, ac, br, bc] = ['#ar', '#ac2', '#br', '#bc'].map(s => Math.max(1, Math.min(12, +$(s).value)));
+  const g = (r, c, col) => `<span class="mat" style="grid-template-columns:repeat(${c},12px)">${('<i style="background:' + col + '"></i>').repeat(r * c)}</span>`;
+  const ok = ac === br;
+  $('#matviz').innerHTML = `<div class="blk">${g(ar, ac, '#9a7be8')}<b>A (${ar}, ${ac})</b></div><div style="font-size:24px">·</div><div class="blk">${g(br, bc, '#e0a24b')}<b>B (${br}, ${bc})</b></div><div style="font-size:24px">=</div><div class="blk">${ok ? g(ar, bc, '#1f9d6a') + `<b>C (${ar}, ${bc})</b>` : '<b style="color:#d64545;font-size:30px">✗</b><b>無法相乘</b>'}</div>`;
+  $('#matmsg').innerHTML = ok ? `A 的欄數 ${ac} ＝ B 的列數 ${br}　→　C = np.dot(A, B) 形狀 <span class="pill">(${ar}, ${bc})</span>` : `<span style="color:#d64545">ValueError: shapes (${ar},${ac}) and (${br},${bc}) not aligned: ${ac} (dim 1) != ${br} (dim 0)</span>`;
+}
+['#ar', '#ac2', '#br', '#bc'].forEach(s => $(s).oninput = mat);
+function nn() {
+  const N = +$('#bn').value; $('#vn').textContent = N;
+  const blk = (t, s, col, w, h) => `<div class="blk"><div style="width:${w}px;height:${h}px;background:${col};border-radius:6px;margin:auto"></div><b>${t} ${s}</b></div>`;
+  const hh = 18 + N * 1.1;
+  $('#nnshape').innerHTML = blk('X', `(${N}, 784)`, '#9a7be8', 200, hh) + '<div style="font-size:24px">·</div>' + blk('W', '(784, 10)', '#e0a24b', 60, 140) + '<div style="font-size:24px">=</div>' + blk('Y', `(${N}, 10)`, '#1f9d6a', 60, hh);
+  $('#nnmsg').innerHTML = `(1) W 的形狀：<span class="pill">(784, 10)</span><br>(2) 批次 N=${N}：W <b>不需改變</b>，仍為 (784, 10)；Y 的形狀為 <span class="pill">(${N}, 10)</span>${N === 100 ? '　← 考題答案' : ''}`;
+}
+$('#bn').oninput = nn;
+
+// =============================================================== ④ 計算圖
+const GP = {
+  apple: { inputs: [['apple', '蘋果價格', 100], ['n', '蘋果數量', 2], ['tax', '消費稅', 1.1]],
+    nodes: [['m1', '×', ['apple', 'n'], '蘋果總價'], ['m2', '×', ['m1', 'tax'], '總金額']],
+    pos: { apple: [90, 80], n: [90, 220], tax: [90, 350], m1: [400, 150], m2: [730, 250] } },
+  fruit: { inputs: [['apple', '蘋果價格', 100], ['na', '蘋果數量', 2], ['orange', '橘子價格', 150], ['no', '橘子數量', 3], ['tax', '消費稅', 1.1]],
+    nodes: [['m1', '×', ['apple', 'na'], '蘋果總價'], ['m2', '×', ['orange', 'no'], '橘子總價'], ['a1', '+', ['m1', 'm2'], '合計'], ['m3', '×', ['a1', 'tax'], '總金額']],
+    pos: { apple: [70, 50], na: [70, 130], orange: [70, 220], no: [70, 300], tax: [70, 380], m1: [320, 90], m2: [320, 260], a1: [560, 175], m3: [800, 270] } } };
+let G = 'apple', GV = {}, GD = {}, STAGE = 0;
+function gsetup() {
+  const g = GP[G]; $('#ginputs').innerHTML = g.inputs.map(([k, n, v]) => `<div class="sl"><label>${n}</label><input type="number" step="any" value="${v}" data-k="${k}" style="width:120px"></div>`).join('');
+  document.querySelectorAll('#ginputs input').forEach(i => i.oninput = () => { STAGE = 0; gdraw(); });
+  $('#grule').innerHTML = '乘法節點 z = x·y：∂L/∂x = (∂L/∂z)·<b>y</b>，∂L/∂y = (∂L/∂z)·<b>x</b>（梯度乘上「另一個輸入」並交換）<br>加法節點 z = x + y：∂L/∂x = ∂L/∂y = ∂L/∂z（<b>原封不動</b>傳向下游）';
+  STAGE = 0; gdraw();
+}
+function gcalc() {
+  const g = GP[G]; GV = {}; document.querySelectorAll('#ginputs input').forEach(i => GV[i.dataset.k] = +i.value);
+  g.nodes.forEach(([k, op, [a, b]]) => GV[k] = op === '×' ? GV[a] * GV[b] : GV[a] + GV[b]);
+  GD = {}; const last = g.nodes[g.nodes.length - 1][0]; GD[last] = 1;
+  [...g.nodes].reverse().forEach(([k, op, [a, b]]) => { const d = GD[k]; if (op === '×') { GD[a] = (GD[a] || 0) + d * GV[b]; GD[b] = (GD[b] || 0) + d * GV[a]; } else { GD[a] = (GD[a] || 0) + d; GD[b] = (GD[b] || 0) + d; } });
+}
+function gdraw() {
+  gcalc(); const g = GP[G], P = g.pos, r2 = v => +(+v).toFixed(4);
+  let s = '<defs><marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#555"/></marker></defs>';
+  const nm = Object.fromEntries([...g.inputs.map(([k, n]) => [k, n]), ...g.nodes.map(([k, , , n]) => [k, n])]);
+  g.nodes.forEach(([k, op, ins]) => ins.forEach(a => { const [x1, y1] = P[a], [x2, y2] = P[k]; const sx = x1 + (g.inputs.some(i => i[0] === a) ? 62 : 32), ex = x2 - 34;
+    s += `<line x1="${sx}" y1="${y1}" x2="${ex}" y2="${y2}" stroke="#555" stroke-width="2" marker-end="url(#ar)"/>`;
+    const mx = (sx + ex) / 2, my = (y1 + y2) / 2;
+    if (STAGE >= 1) s += `<text x="${mx}" y="${my - 8}" text-anchor="middle" font-size="16" font-weight="700" fill="#1f1d33">${r2(GV[a])}</text>`;
+    if (STAGE >= 2) s += `<text x="${mx}" y="${my + 22}" text-anchor="middle" font-size="16" font-weight="700" fill="#d64545">${r2(GD[a])}</text>`; }));
+  const last = g.nodes[g.nodes.length - 1][0], [lx, ly] = P[last];
+  s += `<line x1="${lx + 32}" y1="${ly}" x2="${lx + 100}" y2="${ly}" stroke="#555" stroke-width="2" marker-end="url(#ar)"/>`;
+  if (STAGE >= 1) s += `<text x="${lx + 66}" y="${ly - 10}" text-anchor="middle" font-size="17" font-weight="800">${r2(GV[last])}</text>`;
+  if (STAGE >= 2) s += `<text x="${lx + 66}" y="${ly + 24}" text-anchor="middle" font-size="17" font-weight="800" fill="#d64545">1</text>`;
+  g.inputs.forEach(([k, n, v]) => { const [x, y] = P[k]; s += `<rect x="${x - 60}" y="${y - 22}" width="122" height="44" rx="10" fill="#efe9fd" stroke="#6c3fd1"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-size="15" font-weight="700">${n}</text>`; });
+  g.nodes.forEach(([k, op, , n]) => { const [x, y] = P[k]; s += `<circle cx="${x}" cy="${y}" r="30" fill="${op === '+' ? '#e3f6ee' : '#fff4e0'}" stroke="${op === '+' ? '#1f9d6a' : '#e08a00'}" stroke-width="2.5"/><text x="${x}" y="${y + 9}" text-anchor="middle" font-size="26" font-weight="800">${op}</text><text x="${x}" y="${y - 40}" text-anchor="middle" font-size="13" fill="#6d6a85">${n}</text>`; });
+  $('#gsvg').innerHTML = `<g font-family="Microsoft JhengHei">${s}</g>`;
+  const isA = G === 'apple';
+  $('#gmsg').innerHTML = STAGE < 1 ? '按「正向傳播」由左到右計算各節點的值。' : STAGE < 2 ? `總金額 = ${r2(GV[last])}。再按「反向傳播」由右往左傳遞梯度。` :
+    (isA ? `∂總金額/∂消費稅 = 1 × 蘋果總價 = <b>${r2(GD.tax)}</b><br>∂總金額/∂蘋果總價 = 1 × 消費稅 = ${r2(GD.m1)}<br>∂總金額/∂蘋果價格 = ${r2(GD.m1)} × 數量 ${GV.n} = <b>${r2(GD.apple)}</b>　∂總金額/∂數量 = ${r2(GD.m1)} × ${GV.apple} = ${r2(GD.n)}<br>意義：蘋果每漲 1 元，總金額增加 ${r2(GD.apple)} 元；稅率每增加 1（100%），總金額增加 ${r2(GD.tax)} 元。`
+      : `加法節點把上游的梯度 ${r2(GD.a1)} <b>原封不動</b>分給蘋果總價與橘子總價（皆為 ${r2(GD.m1)}）。∂總金額/∂蘋果價格 = ${r2(GD.apple)}、∂/∂橘子價格 = ${r2(GD.orange)}、∂/∂消費稅 = ${r2(GD.tax)}。`);
+}
+document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { G = b.dataset.g; document.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('pri', x === b)); gsetup(); });
+$('#fwd').onclick = () => { STAGE = Math.max(STAGE, 1); gdraw(); }; $('#bwd').onclick = () => { STAGE = 2; gdraw(); }; $('#greset').onclick = () => { STAGE = 0; gdraw(); };
+
+// =============================================================== ⑤ 損失
+let LY = [0.1, 0.9], LT = 1;
+function loss() {
+  $('#lin').innerHTML = `<table><tr><th>類別</th>${LY.map((_, i) => `<th>${i}</th>`).join('')}</tr><tr><td>輸出 y</td>${LY.map((v, i) => `<td><input type="number" step=".05" min="0" max="1" value="${v}" data-i="${i}" style="width:62px"></td>`).join('')}</tr><tr><td>標籤 t</td>${LY.map((_, i) => `<td><input type="radio" name="lt" ${i === LT ? 'checked' : ''} data-t="${i}"> ${i === LT ? 1 : 0}</td>`).join('')}</tr></table>`;
+  document.querySelectorAll('#lin [data-i]').forEach(i => i.onchange = () => { LY[+i.dataset.i] = +i.value; loss(); });
+  document.querySelectorAll('#lin [data-t]').forEach(i => i.onchange = () => { LT = +i.dataset.t; loss(); });
+  const t = LY.map((_, i) => i === LT ? 1 : 0), sq = LY.map((y, i) => (y - t[i]) ** 2), mse = .5 * sq.reduce((a, b) => a + b, 0), cee = -Math.log(LY[LT] + 1e-7);
+  $('#lout').innerHTML = `MSE = ½ × [ ${sq.map((v, i) => `(${LY[i]}−${t[i]})²`).join(' + ')} ] = ½ × ${+sq.reduce((a, b) => a + b, 0).toFixed(6)} = <span class="pill">${+mse.toFixed(6)}</span><br>CEE = −log(y<sub>${LT}</sub> + 1e-7) = −log(${LY[LT]}) = <span class="pill">${cee.toFixed(4)}</span>　<span style="color:#888">Σy = ${+LY.reduce((a, b) => a + b, 0).toFixed(4)}</span>`;
+}
+$('#lex').onclick = () => { LY = [0.1, 0.9]; LT = 1; loss(); };
+$('#lmn').onclick = () => { LY = [0.1, 0.05, 0.6, 0, 0.05, 0.1, 0, 0.1, 0, 0]; LT = 2; loss(); };
+let SW = [0.3, 2.9, 4.0];
+function swl() {
+  $('#swin').innerHTML = SW.map((v, i) => `a${i} <input type="number" step=".5" value="${v}" data-i="${i}">`).join('');
+  if (!$('#swt').options.length) $('#swt').innerHTML = SW.map((_, i) => `<option value="${i}">類別 ${i}</option>`).join('');
+  document.querySelectorAll('#swin input').forEach(i => i.onchange = () => { SW[+i.dataset.i] = +i.value; swl(); });
+  const T = +$('#swt').value, m = Math.max(...SW), e = SW.map(v => Math.exp(v - m)), s = e.reduce((a, b) => a + b, 0), y = e.map(v => v / s), t = y.map((_, i) => i === T ? 1 : 0), g = y.map((v, i) => v - t[i]);
+  const [c, W, H] = ctx($('#swc')), n = y.length, cw = (W - 60) / n, Y0 = H / 2;
+  c.strokeStyle = '#aaa'; c.beginPath(); c.moveTo(40, Y0); c.lineTo(W, Y0); c.stroke();
+  y.forEach((v, i) => { const x = 50 + i * cw; [[v, '#6c3fd1', 'y'], [t[i], '#bbb', 't'], [g[i], g[i] < 0 ? '#d64545' : '#1f9d6a', 'y−t']].forEach(([val, col, lab], k) => { const h = val * (H / 2 - 30); c.fillStyle = col; c.fillRect(x + k * (cw / 3.4), Y0 - Math.max(h, 0), cw / 4, Math.abs(h)); c.fillStyle = '#333'; c.fillText(val.toFixed(2), x + k * (cw / 3.4) - 2, val >= 0 ? Y0 - h - 5 : Y0 - h + 14); c.fillText(lab, x + k * (cw / 3.4) + 4, H - 6); }); c.fillStyle = '#6c3fd1'; c.fillText('類別 ' + i, x + cw / 3, 14); });
+  $('#swf').innerHTML = `y = softmax(a) = [${y.map(v => v.toFixed(3)).join(', ')}]，t = [${t.join(', ')}]<br>反向傳播梯度 ∂L/∂a = y − t = <b>[${g.map(v => v.toFixed(3)).join(', ')}]</b>　Loss = ${(-Math.log(y[T] + 1e-7)).toFixed(4)}`;
+}
+$('#swt').onchange = swl;
+
+// =============================================================== ⑥ 梯度下降
+let GS = [-3, 4];
+function gd() {
+  const lr = +$('#lr').value, n = +$('#st').value; $('#vlr').textContent = lr.toFixed(2); $('#vst').textContent = n;
+  const [c, W, H] = ctx($('#gdc')), R = 5, S = Math.min(W, H) - 20, ox = (W - S) / 2, X = v => ox + (v + R) / (2 * R) * S, Y = v => 10 + (R - v) / (2 * R) * S;
+  for (let r = 1; r <= 7; r++) { c.beginPath(); c.arc(X(0), Y(0), r * S / (2 * R) * .75, 0, 7); c.strokeStyle = `rgba(108,63,209,${.08 + .05 * (7 - r)})`; c.lineWidth = 1; c.stroke(); }
+  c.strokeStyle = '#ccc'; c.beginPath(); c.moveTo(X(-R), Y(0)); c.lineTo(X(R), Y(0)); c.moveTo(X(0), Y(-R)); c.lineTo(X(0), Y(R)); c.stroke();
+  let p = [...GS]; const path = [p];
+  for (let i = 0; i < n; i++) { p = [p[0] - lr * 2 * p[0], p[1] - lr * 2 * p[1]]; path.push(p); }
+  c.strokeStyle = '#e08a00'; c.lineWidth = 2; c.beginPath(); path.forEach((q, i) => { const x = X(Math.max(-R, Math.min(R, q[0]))), y = Y(Math.max(-R, Math.min(R, q[1]))); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
+  path.forEach((q, i) => { c.beginPath(); c.arc(X(Math.max(-R, Math.min(R, q[0]))), Y(Math.max(-R, Math.min(R, q[1]))), i ? 3.5 : 6, 0, 7); c.fillStyle = i ? '#e08a00' : '#6c3fd1'; c.fill(); });
+  c.fillStyle = '#1f9d6a'; c.beginPath(); c.arc(X(0), Y(0), 5, 0, 7); c.fill(); c.fillStyle = '#666'; c.fillText('x0', X(R) - 18, Y(0) - 6); c.fillText('x1', X(0) + 6, 22);
+  const L = path[path.length - 1], f = L[0] ** 2 + L[1] ** 2;
+  $('#gdf').innerHTML = `起點 (${GS[0].toFixed(2)}, ${GS[1].toFixed(2)})，每步 x ← x − ${lr.toFixed(2)} × 2x = ${(1 - 2 * lr).toFixed(2)}·x<br>${n} 步後 (${L[0].toExponential(2)}, ${L[1].toExponential(2)})，f = <b>${f.toExponential(3)}</b>　${Math.abs(1 - 2 * lr) > 1 ? '<span style="color:#d64545">|1−2η| > 1 → 發散</span>' : lr > .5 ? '<span style="color:#e08a00">1−2η < 0 → 正負來回震盪</span>' : lr < .05 ? '<span style="color:#e08a00">步伐太小，收斂很慢</span>' : '<span style="color:#1f9d6a">穩定收斂到最小值 (0, 0)</span>'}`;
+}
+$('#gdc').onclick = e => { const r = $('#gdc').getBoundingClientRect(), W = r.width, H = r.height, S = Math.min(W, H) - 20, ox = (W - S) / 2; GS = [((e.clientX - r.left - ox) / S) * 10 - 5, 5 - ((e.clientY - r.top - 10) / S) * 10]; gd(); };
+['#lr', '#st'].forEach(s => $(s).oninput = gd);
+document.querySelectorAll('[data-lr]').forEach(b => b.onclick = () => { $('#lr').value = b.dataset.lr; document.querySelectorAll('[data-lr]').forEach(x => x.classList.toggle('pri', x === b)); gd(); });
+function nd() {
+  const e = +$('#hh').value, h = 10 ** e, f = x => 0.01 * x * x + 0.1 * x, num = (f(5 + h) - f(5 - h)) / (2 * h), fwd = (f(5 + h) - f(5)) / h;
+  $('#vh').textContent = e;
+  $('#ndout').innerHTML = `中央差分 = <b>${num}</b>　誤差 ${Math.abs(num - .2).toExponential(2)}<br>前向差分 = ${fwd}　誤差 ${Math.abs(fwd - .2).toExponential(2)}${num === 0 ? '<br><span style="color:#d64545">h 太小，5+h 在浮點數下等於 5，導數變成 0！</span>' : ''}`;
+  const [c, W, H] = ctx($('#ndc')), xs = []; for (let k = -60; k <= -1; k++) { const hh = 10 ** k, v = Math.abs((f(5 + hh) - f(5 - hh)) / (2 * hh) - .2); xs.push([k, v === 0 ? 1e-18 : v]); }
+  const X = k => 40 + (k + 60) / 59 * (W - 60), Y = v => 10 + (-Math.log10(v) - 0) / 18 * (H - 40) ;
+  c.strokeStyle = '#eee'; c.fillStyle = '#888'; for (let p = 0; p <= 18; p += 3) { c.beginPath(); c.moveTo(40, Y(10 ** -p)); c.lineTo(W, Y(10 ** -p)); c.stroke(); c.fillText('1e-' + p, 2, Y(10 ** -p) + 4); }
+  for (let k = -60; k <= 0; k += 10) c.fillText('1e' + k, X(k) - 10, H - 10);
+  c.strokeStyle = '#6c3fd1'; c.lineWidth = 2; c.beginPath(); xs.forEach(([k, v], i) => i ? c.lineTo(X(k), Y(Math.min(1, v))) : c.moveTo(X(k), Y(Math.min(1, v)))); c.stroke(); c.lineWidth = 1;
+  c.beginPath(); c.arc(X(e), Y(Math.min(1, Math.abs(num - .2) || 1e-18)), 6, 0, 7); c.fillStyle = '#e08a00'; c.fill(); c.fillStyle = '#333'; c.fillText('誤差（對數，越下越小）', 46, 22);
+}
+$('#hh').oninput = nd;
+
+// =============================================================== ⑦ 除錯
+const CODE = `import numpy as np
+
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+def softmax(x):
+    exp_x = np.exp(x - np.max(x))
+    return exp_x / np.sum(exp_x)
+
+def cross_entropy_error(y, t):
+    delta = 1e-7
+    return -np.sum(t * np.log(y + delta))
+
+class SimpleTwoLayerNet:
+    def __init__(self, input_size, hidden_size, output_size):
+        # 初始化權重
+        self.params = {}
+        self.params['W1'] = np.random.randn(input_size, hidden_size)
+        self.params['b1'] = np.zeros(hidden_size)
+        self.params['W2'] = np.random.randn(hidden_size, output_size)
+        self.params['b2'] = np.zeros(output_size)
+
+    def predict(self, x):
+        W1, W2 = self.params['W1'], self.params['W2']
+        b1, b2 = self.params['b1'], self.params['b2']
+
+        # 第一層前向傳播
+        # 【錯誤處 1 ?】
+        a1 = @@1
+        z1 = sigmoid(a1)
+
+        # 第二層前向傳播
+        a2 = np.dot(z1, W2) + b2
+        y = softmax(a2)
+        return y
+
+    def loss(self, x, t):
+        # 【錯誤處 2 ?】
+        # x: 輸入資料, t: 正確解標籤 (One-Hot 編碼)
+        y = @@2
+        return cross_entropy_error(y, t)`;
+let FIX = false;
+function code() {
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const html = CODE.split('\n').map((l, i) => {
+    const ci = l.indexOf('#'), cp = ci >= 0 ? l.slice(0, ci) : l, cm = ci >= 0 ? l.slice(ci) : '';
+    let t = esc(cp).replace(/\b(def|return|class|import|as)\b/g, '<span class="k">$1</span>').replace(/('[^'<]*')/g, '<span class="s">$1</span>') + (cm ? '<span class="c">' + esc(cm) + '</span>' : '');
+    if (l.includes('@@1')) t = `<span class="${FIX ? 'fix' : 'bug'}">${t.replace('@@1', FIX ? 'np.dot(x, W1) + b1' : 'x + W1 + b1')}${FIX ? '   # ✔ 矩陣乘積' : '   # ✗ 用加法'}</span>`;
+    if (l.includes('@@2')) t = `<span class="${FIX ? 'fix' : 'bug'}">${t.replace('@@2', FIX ? 'self.predict(x)' : 'self.predict(t)')}${FIX ? '   # ✔ 輸入資料' : '   # ✗ 輸入標籤'}</span>`;
+    return `<span class="ln">${String(i + 1).padStart(2)}</span>${t}`;
+  }).join('\n');
+  $('#code').innerHTML = html; $('#showbug').classList.toggle('pri', !FIX); $('#showfix').classList.toggle('ok', FIX);
+}
+$('#showbug').onclick = () => { FIX = false; code(); }; $('#showfix').onclick = () => { FIX = true; code(); };
+// 迷你 NumPy
+let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, randn = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+const zeros = (r, c) => Array.from({ length: r }, () => Array(c).fill(0)), rn = (r, c) => Array.from({ length: r }, () => Array.from({ length: c }, randn));
+const dot = (A, B) => { if (A[0].length !== B.length) throw `ValueError: shapes (${A.length},${A[0].length}) and (${B.length},${B[0].length}) not aligned: ${A[0].length} (dim 1) != ${B.length} (dim 0)`; return A.map(r => B[0].map((_, j) => r.reduce((s, v, k) => s + v * B[k][j], 0))); };
+const add = (A, B) => { if (A[0].length !== B[0].length && B.length !== 1) throw `ValueError: operands could not be broadcast together with shapes (${A.length},${A[0].length}) (${B.length},${B[0].length})`; return A.map(r => r.map((v, j) => v + B[0][j])); };
+const shp = A => `(${A.length}, ${A[0].length})`;
+function run(fixed) {
+  seed = 7; const W1 = rn(784, 50).map(r => r.map(v => v * .01)), W2 = rn(50, 10).map(r => r.map(v => v * .1)), b1 = [Array(50).fill(0)], b2 = [Array(10).fill(0)];
+  const x = [Array.from({ length: 784 }, () => rnd())], t = [Array(10).fill(0)]; t[0][3] = 1;
+  const log = [`>>> net = SimpleTwoLayerNet(784, 50, 10)`, `x.shape = ${shp(x)}, t.shape = ${shp(t)}（正確答案：類別 3）`, `W1.shape = ${shp(W1)}, W2.shape = ${shp(W2)}`, `>>> net.loss(x, t)`];
+  const predict = inp => { let a1; if (fixed) a1 = add(dot(inp, W1), b1); else a1 = add(add(inp, W1), b1); log.push(`  a1.shape = ${shp(a1)}`); const z1 = a1.map(r => r.map(v => 1 / (1 + Math.exp(-v)))); const a2 = add(dot(z1, W2), b2); const m = Math.max(...a2[0]), e = a2[0].map(v => Math.exp(v - m)), s = e.reduce((p, q) => p + q, 0); return [e.map(v => v / s)]; };
+  try {
+    const y = predict(fixed ? x : t);
+    const L = -Math.log(y[0][3] + 1e-7); log.push(`  y = [${y[0].map(v => v.toFixed(3)).join(', ')}]`, `<span class="g">loss = ${L.toFixed(4)}　✔ 執行成功</span>`);
+  } catch (e) {
+    log.push(`<span class="e">Traceback (most recent call last):\n  File "net.py", line 29, in predict\n    a1 = x + W1 + b1\n${e}</span>`);
+    log.push(fixed ? '' : `<span class="e">→ 錯誤 1：x (1,784) 與 W1 (784,50) 不能相加，應使用矩陣乘積 np.dot(x, W1)。\n→ 就算修好錯誤 1，loss() 仍把 t (1,10) 送進 predict：t 的形狀 (1,10) 與 W1 (784,50) 不符，\n  而且語意上應輸入影像 x，而不是答案 t（錯誤 2）。</span>`);
+  }
+  $('#out').innerHTML = log.join('\n');
+}
+$('#runbug').onclick = () => run(false); $('#runfix').onclick = () => run(true);
+$('#dbgexp').innerHTML = `<table><tr><th>位置</th><th style="text-align:left">錯誤原因</th><th style="text-align:left">修改</th></tr><tr><td>錯誤 1<br>predict()</td><td style="text-align:left">第一層的加權總和必須用<b>矩陣乘積</b>；x + W1 是逐元素相加，形狀 (1,784) 與 (784,50) 無法廣播，也不符合 A = XW + B。</td><td style="text-align:left"><code>a1 = np.dot(x, W1) + b1</code></td></tr><tr><td>錯誤 2<br>loss()</td><td style="text-align:left">預測時應輸入<b>資料 x</b>，卻把正確標籤 t 傳進 predict；t 只用於和預測結果 y 計算誤差。</td><td style="text-align:left"><code>y = self.predict(x)</code></td></tr></table>`;
+
+// =============================================================== ⑧ 解答
+const ANS = [
+  ['一、單選 1　感知機的局限性', '<b>(C)</b> 單層感知機只能表示線性空間，無法解決非線性可分（如 XOR）的問題；疊成多層感知機即可解決（見 ① 分頁）。'],
+  ['一、單選 2　沒有非線性激活函數時', '<b>(B)</b> 單層的線性迴歸。線性函數的合成仍是線性：h(h(h(x))) = c³x，可用一層表示（見 ② 分頁）。'],
+  ['一、單選 3　激活函數敘述錯誤者', '<b>(D)</b> 隱藏層若用恆等函數，整個網路退化成線性模型，失去加深層數的意義；Sigmoid 輸出 0~1、ReLU 在 x>0 時輸出 x、Softmax 總和為 1 皆正確。'],
+  ['一、單選 4　(3,2)·(2,4) 的形狀', '<b>(A)</b> (3, 4)。內側維度 2＝2 可相乘，結果取外側維度（見 ③ 分頁）。'],
+  ['一、單選 5　加法／乘法節點的反向傳播', '<b>(B)</b> 加法節點把上游梯度原封不動傳向下游；乘法節點則乘上「另一個輸入值」並交換（見 ④ 分頁）。'],
+  ['二、填空 1～5', '1. <b>dot</b>（np.dot）　2. <b>h(x) = max(0, x)</b>（x>0 時為 x，x≤0 時為 0）　3. <b>損失</b>　4. <b>數值</b>　5. <b>學習率</b>'],
+  ['二、填空 6～10', '6. <b>誤差反向傳播</b>　7. <b>A = XW + B</b>（np.dot(X, W) + B）　8. <b>Softmax</b>　9. <b>梯度</b>　10. E = ½[(0.1−0)² + (0.9−1)²] = ½(0.01+0.01) = <b>0.01</b>'],
+  ['三、簡答 1　矩陣維度（10 分）', '(1) W 為 <b>(784, 10)</b>。(2) 批次 100 張時 W <b>不需改變</b>，仍為 (784, 10)；輸出 Y 為 <b>(100, 10)</b>，每一列是一張影像對 10 個類別的分數。'],
+  ['三、簡答 2　計算圖反向傳播（15 分）', '正向：100×2＝200，200×1.1＝220。反向由 ∂總金額/∂總金額＝1 開始。<br>(1) 第二個乘法節點：∂總金額/∂消費稅 ＝ 1 × 蘋果總價 200 ＝ <b>200</b>。<br>(2) ∂總金額/∂蘋果總價 ＝ 1 × 1.1 ＝ 1.1；再經第一個乘法節點：∂總金額/∂蘋果價格 ＝ 1.1 × 數量 2 ＝ <b>2.2</b>（∂/∂數量 ＝ 1.1 × 100 ＝ 110）。<br>(3) 偏微分是「敏感度」：蘋果每漲 1 元，總金額增加 2.2 元；稅率每增加 0.01（1%），總金額增加 2 元；每多買 1 顆增加 110 元。管理上可用來判斷哪個因素對成本／營收影響最大，優先調整影響力大的變數（定價、採購量或稅務規劃）。'],
+  ['三、簡答 3　Softmax 與 Cross Entropy（10 分）', '(1) 原始分數（Logits）可正可負、總和不為 1，不符合機率定義。Softmax 以 exp 把所有分數轉為正數並正規化，使每個輸出介於 0~1、總和為 1，可解讀為各類別的機率，且保留大小順序，才能和 one-hot 標籤計算交叉熵。<br>(2) 反向傳播的梯度為 <b>y − t</b>（Softmax 的輸出減去正確標籤；批次時除以批次大小）。預測越接近正確答案，傳回的誤差越小。'],
+  ['四、程式除錯（15 分）', '<b>錯誤 1</b>：predict() 的 <code>a1 = x + W1 + b1</code> 應為矩陣乘積 <code>a1 = np.dot(x, W1) + b1</code>；加法會造成形狀 (N,784) 與 (784,50) 無法廣播，也不符合加權總和 A = XW + B。<br><b>錯誤 2</b>：loss() 的 <code>y = self.predict(t)</code> 把正確標籤當成輸入，應改為 <code>y = self.predict(x)</code>，再以 cross_entropy_error(y, t) 計算損失（見 ⑦ 分頁可實際執行比較）。'],
+  ['送分題　車牌辨識系統是否適用中國大陸／北美？', '我認為<b>不能直接用在中國大陸或北美，至少要先用當地車牌重新訓練、測試</b>：<br>① 創辦人說有提供「已訓練好的資料」，但模型只認得它學過的東西。台灣車牌是英數字組合；中國大陸車牌第一個字是省份漢字（例如「京」「粵」），還有藍、黃、綠（新能源車 8 碼）不同底色；北美每一州的車牌樣式都不一樣，常有圖案背景和客製化字樣，有些州甚至沒有前車牌。訓練資料如果以台灣車牌為主，到了當地字元和版面都沒看過，辨識率一定會下降，這就是課堂上講的泛化問題。<br>② 「適用任何停車場（含大樓）」講的是安裝環境，不代表任何國家的車牌都能辨識，兩件事不能混在一起。<br>③ 就算技術上做得到，各地對影像與個資的法規、系統認證和售後支援也都不同。<br>如果還有機會再問，我會想知道：訓練資料包含哪些國家的車牌、在其他地區實測的辨識率是多少、能不能讓客戶用當地資料再訓練。'],
+];
+$('#answers').innerHTML = ANS.map(([q, a], i) => `<details class="ans" ${i === 0 ? 'open' : ''}><summary>${q}</summary><div>${a}</div></details>`).join('') + '<div class="btns"><button class="btn" id="openall">全部展開</button><button class="btn" id="closeall">全部收合</button></div>';
+$('#openall').onclick = () => document.querySelectorAll('.ans').forEach(d => d.open = true); $('#closeall').onclick = () => document.querySelectorAll('.ans').forEach(d => d.open = false);
+
+// =============================================================== 分頁
+const INIT = { perc: setGate, act: () => { act(); lin(); sm(); }, mat: () => { mat(); nn(); }, graph: gsetup, loss: () => { loss(); swl(); }, gd: () => { gd(); nd(); }, dbg: code, ans: () => 0 };
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === 't-' + b.dataset.t)); INIT[b.dataset.t](); });
+setGate();
+const q = new URLSearchParams(location.search); if (q.get('tab')) document.querySelector(`[data-t=${q.get('tab')}]`)?.click();
+window.__gate = g => { $('#gate').value = g; setGate(); }; window.__mlp = () => $('#mlp').click(); window.__stage = () => { $('#fwd').click(); $('#bwd').click(); };
+</script>
+</body>
+</html>
