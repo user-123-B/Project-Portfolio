@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>半導體廠餘氫回收與低碳能源評估系統</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><h1>半導體廠餘氫回收與低碳能源評估系統</h1><span class="sub">跨域永續發展：生質氫氣報告延伸　｜　張育嘉 B2202803</span></div>
+  <nav id="nav">
+    <button data-t="home" class="on">系統總覽</button><button data-t="compare">能源比較</button><button data-t="bio">生質氫氣原理</button>
+    <button data-t="calc">餘氫回收試算</button><button data-t="monitor">智慧工廠監測</button>
+  </nav>
+</div></header>
+<main class="wrap">
+
+<section class="tab on" id="t-home">
+  <div class="card"><h2>作品說明</h2>
+    <p>本作品延伸自跨域永續發展課程的期中報告〈生質氫氣（H2）〉。原報告整理生質氫氣的原理、優缺點，以及生質氫氣與其他再生、非再生能源的比較，並提到一個與半導體產業有關的觀察：製程中大量使用的氫氣用完後多半直接焚燒，若以高效純化器回收，就能重新利用。</p>
+    <p>筆者希望往智慧製造方向發展，因此把這個觀察做成一套系統：從機台與純化器收集資料，在雲端計算氫氣回收量與用電碳排放，再以儀表板呈現 ESG 指標。原報告中的能源比較，也改用 IPCC 與 IEA 的公開數據量化呈現。</p>
+    <table class="t">
+      <tr><th>分頁</th><th>對應原報告</th><th>內容</th></tr>
+      <tr><td>能源比較</td><td>與其他生質、再生、非再生能源的比較</td><td>以 IPCC 生命週期排放數據畫成圖表；比較各種製氫途徑的排放強度，並計算台灣電網電解製氫的碳排放</td></tr>
+      <tr><td>生質氫氣原理</td><td>生產原理：厭氧消化四階段</td><td>互動流程圖，說明各階段反應，以及為何要抑制產甲烷階段</td></tr>
+      <tr><td>餘氫回收試算</td><td>重要性：半導體餘氫以高效純化器回收</td><td>依流量、回收率等參數，計算每年回收量，並比較「回用製程」與「燃料電池發電」的減碳效果</td></tr>
+      <tr><td>智慧工廠監測</td><td>延伸：與智慧製造結合</td><td>模擬機台、資料收集器、MES 與雲端服務的資料流，即時計算範疇二排放與氫氣回收量</td></tr>
+    </table>
+  </div>
+  <div class="card figure"><h2 style="text-align:left">系統架構圖</h2><img src="docs/architecture.svg" alt="系統架構圖"><div class="cap">圖 1　半導體廠餘氫回收與碳排監測系統架構</div></div>
+  <div class="card figure"><h2 style="text-align:left">運作腳本圖</h2><img src="docs/scenario.svg" alt="運作腳本圖"><div class="cap">圖 2　運作腳本：A 餘氫回收、B 用電碳排盤查</div></div>
+</section>
+
+<section class="tab" id="t-compare">
+  <div class="card"><h2>發電技術生命週期溫室氣體排放</h2>
+    <svg id="c-chart" style="width:100%;max-width:820px;height:auto;display:block;margin:0 auto"></svg>
+    <p class="mute">資料來源：IPCC AR5 第三工作組 Annex III，各技術生命週期排放的中位數與範圍；紅色虛線為經濟部能源署公布的台電 114 年度電力排碳係數（0.467 kg CO2e/度）。原報告中的乙醇與生質柴油屬於交通燃料，不在此發電比較表內。</p>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h2>各能源優缺點</h2><div class="row" id="c-pick"></div><div id="c-detail" style="margin-top:8px"></div></div>
+    <div class="card"><h2>製氫途徑的排放強度</h2>
+      <div class="field"><label for="h-grid">電力排碳係數</label><input type="range" id="h-grid" min="0" max="0.8" step="0.001" value="0.466"><output id="h-grid-o"></output></div>
+      <svg id="h-chart" style="width:100%;height:auto"></svg><p id="h-note"></p>
+      <p class="mute">資料來源：IEA Global Hydrogen Review 2024（天然氣 10–12、燃煤 22–26 kg CO2e/kg H2）；IEA（2023）《Towards hydrogen definitions based on their emissions intensity》（再生能源電解依 IPHE 方法計為 0）。電解耗電 55 kWh/kg 為假設值。</p></div>
+  </div>
+</section>
+
+<section class="tab" id="t-bio">
+  <div class="grid g-l">
+    <div class="card"><h2>厭氧消化產氫</h2><svg id="b-svg" style="width:100%;height:auto"></svg><div id="b-detail"></div></div>
+    <div class="card"><h2>兩種主要生產途徑</h2>
+      <table class="t"><tr><th></th><th>厭氧消化（暗醱酵）</th><th>熱化學轉化（氣化）</th></tr>
+        <tr><td>原料</td><td>食品廢棄物、農業廢棄物、廢水污泥</td><td>木質纖維、農林廢棄物</td></tr>
+        <tr><td>條件</td><td>常溫至中溫、無氧</td><td>高溫氣化</td></tr>
+        <tr><td>產物</td><td>氫氣、二氧化碳、揮發性脂肪酸</td><td>合成氣（氫氣＋一氧化碳），再經水氣轉移提高氫含量</td></tr>
+        <tr><td>關鍵控制</td><td>抑制產甲烷菌</td><td>觸媒與反應器效率</td></tr></table>
+      <h3>原報告整理的優缺點</h3>
+      <div class="pc"><div><b>優點</b><ul><li>可再生，原料來自廢棄物</li><li>燃燒產物為水，幾乎無污染</li><li>能量密度高，可作為儲能媒介</li></ul></div>
+        <div><b>缺點</b><ul><li>生產成本高</li><li>儲存、運輸基礎設施不足</li><li>能量轉換過程損失較大</li></ul></div></div>
+      <p class="note">原報告也指出：目前的氫氣大多仍由化石燃料製造，而再生能源電解的耗電量高、轉換效率低。因此，「先回收既有的氫氣」是比較可行的第一步，這也是下一頁試算的出發點。</p></div>
+  </div>
+</section>
+
+<section class="tab" id="t-calc">
+  <div class="grid g-l">
+    <div class="card"><h2>參數設定</h2><div id="r-form"></div>
+      <div class="row mute">流量預設：<button class="btn" data-preset="280000">原報告：28 萬 L/min</button><button class="btn" data-preset="1000">單一產線示意：1,000 L/min</button></div>
+      <p class="note">「每分鐘 28 萬公升餘氫」為原報告引用的數字，找不到原始出處，僅作為規模參考。純化耗電與燃料電池效率為假設值，可自行調整。氫氣密度以 0.0899 kg/Nm³、低位熱值以 33.3 kWh/kg 計算；電力排碳係數預設為經濟部能源署 114 年度產業電力排碳係數 0.466。</p></div>
+    <div class="card"><h2>試算結果（每年）</h2><div class="kpi" id="r-kpi"></div><svg id="r-chart" style="width:100%;height:auto;margin-top:10px"></svg></div>
+  </div>
+  <div class="card"><h2>計算說明</h2><div id="r-explain"></div></div>
+</section>
+
+<section class="tab" id="t-monitor">
+  <div class="card"><h2>智慧工廠即時監測（模擬）</h2>
+    <div class="row"><span class="pill">模擬時間 <b id="m-clock"></b></span>
+      <button class="btn" data-speed="0">暫停</button><button class="btn pri" data-speed="1">×1</button><button class="btn" data-speed="10">×10</button>
+      <select id="m-mode"><option value="reuse">回收氫氣：回用製程</option><option value="fc">回收氫氣：燃料電池發電</option></select>
+      <button class="btn" id="m-fault">注入故障：純化器純度下降</button><button class="btn" id="m-down">EPI-01 保養停機／復機</button></div>
+    <div class="kpi" id="m-kpi"></div><p class="mute" id="m-pur" style="margin:8px 0 0"></p></div>
+  <div class="grid g2">
+    <div class="card"><h2>總用電功率</h2><canvas id="m-c1" style="width:100%;height:200px"></canvas></div>
+    <div class="card"><h2>餘氫流量與回收量</h2><canvas id="m-c2" style="width:100%;height:200px"></canvas></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h2>機台狀態</h2><table class="t" id="m-tab"></table>
+      <p class="mute">每 1 秒代表 1 分鐘。資料收集器每 5 分鐘批次上傳一次；純度低於 99.99% 時，回收的氫氣改送焚燒並發出告警。</p></div>
+    <div class="card"><h2>運作腳本紀錄（對應圖 2 的步驟編號）</h2><div class="log" id="m-log" style="max-height:300px"></div></div>
+  </div>
+</section>
+</main>
+<footer>跨域永續發展課程報告延伸作品　·　純 HTML／JavaScript，無外部套件　·　<span class="mono">node tests/test_model.js</span> 執行單元測試</footer>
+<script src="js/model.js"></script><script src="js/charts.js"></script><script src="js/pages.js"></script><script src="js/monitor.js"></script>
+<script>
+  const inited = {};
+  function go(t) {
+    document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+    document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('on', s.id === 't-' + t));
+    if (!inited[t]) { inited[t] = 1; ({ compare: initCompare, bio: initBio, calc: initCalc, monitor: Monitor.init })[t]?.(); }
+    if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t);
+  }
+  document.getElementById('nav').onclick = e => e.target.dataset.t && go(e.target.dataset.t);
+  addEventListener('hashchange', () => go((location.hash || '#home').slice(1)));
+  go((location.hash || '#home').slice(1));
+</script>
+</body>
+</html>
