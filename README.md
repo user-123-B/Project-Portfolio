@@ -12,7 +12,7 @@ Information Computer Science Engineering
 
 <img width="800" height="500" alt="2_B2202803_張育嘉_Assignment_01_1_3D_Model png" src="https://github.com/user-attachments/assets/8653f8a3-156c-477b-afba-c214f57f9e94" />
 
-*系統分析設計
+# *系統分析設計
 
 <img width="800" height="500" alt="image" src="https://github.com/user-attachments/assets/97e3a283-67f6-41ab-b02c-b5bdd55b6a6e" />
 
