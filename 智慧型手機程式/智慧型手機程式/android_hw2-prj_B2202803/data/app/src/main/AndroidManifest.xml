@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XML 宣告，指定版本與編碼格式 -->
+
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.travelrhythm">
+    <!-- manifest 為整個 Android App 的設定檔 -->
+    <!-- package 為應用程式的唯一識別名稱 -->
+
+    <!-- 使用精確定位權限（GPS） -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+
+    <!-- 使用粗略定位權限（WiFi/基地台） -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- 使用網路權限（Google Map、API 請求需要） -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+
+    <application
+        android:allowBackup="true"
+        android:usesCleartextTraffic="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="TravelRhythm"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
+        <!-- application 為整個 App 的全域設定 -->
+        <!-- allowBackup：允許系統備份 App 資料 -->
+        <!-- icon：App 圖示 -->
+        <!-- label：App 顯示名稱 -->
+        <!-- theme：App 使用的主題樣式 -->
+
+        <!-- Google Maps API 金鑰設定 -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyAGQwzI3vCPGyfSMmed-uqFUshyNGcg_YE" />
+        <!-- 這個 API Key 用於啟用 Google 地圖功能 -->
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <!-- MainActivity 為 App 進入點 -->
+            <!-- exported=true 表示允許其他應用程式啟動此 Activity -->
+
+            <intent-filter>
+                <!-- 宣告此 Activity 為啟動入口 -->
+
+                <action android:name="android.intent.action.MAIN" />
+                <!-- MAIN 表示主入口 -->
+
+                <category android:name="android.intent.category.LAUNCHER" />
+                <!-- LAUNCHER 表示會顯示在手機桌面 -->
+            </intent-filter>
+        </activity>
+
+        <!-- 音樂播放服務（背景執行） -->
+        <service
+            android:name=".MusicService"
+            android:enabled="true"
+            android:exported="false" />
+        <!-- service 用來執行背景任務（例如音樂播放） -->
+        <!-- enabled=true 表示啟用 -->
+        <!-- exported=false 表示不允許其他 App 呼叫 -->
+
+    </application>
+</manifest>

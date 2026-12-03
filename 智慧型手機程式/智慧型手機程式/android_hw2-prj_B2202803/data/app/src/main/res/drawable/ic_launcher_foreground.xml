@@ -1,0 +1,70 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 向量圖設定：實際顯示大小108dp，座標系統也是108x108 -->
+
+    <!-- ===== 主體：身體（白色外框） ===== -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M35,48 h38 c5,0 9,4 9,9 v25 c0,5 -4,9 -9,9 h-38 c-5,0 -9,-4 -9,-9 v-25 c0,-5 4,-9 9,-9 z" />
+    <!-- 中央主體（像機器人或裝置外殼） -->
+
+    <!-- ===== 左側手臂 ===== -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M23,55 c-3,0 -5,2 -5,5 v12 c0,3 2,5 5,5 s5,-2 5,-5 v-12 c0,-3 -2,-5 -5,-5 z" />
+
+    <!-- ===== 右側手臂 ===== -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M85,55 c3,0 5,2 5,5 v12 c0,3 -2,5 -5,5 s-5,-2 -5,-5 v-12 c0,-3 2,-5 5,-5 z" />
+
+    <!-- ===== 左腳 ===== -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M42,91 v7 c0,3 2,5 5,5 s5,-2 5,-5 v-7 z" />
+
+    <!-- ===== 右腳 ===== -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M58,91 v7 c0,3 2,5 5,5 s5,-2 5,-5 v-7 z" />
+
+    <!-- ===== 身體內部（淡黃色） ===== -->
+    <path
+        android:fillColor="#FEF3C7"
+        android:pathData="M35,55 h38 v28 h-38 z" />
+    <!-- 像螢幕或面板區域 -->
+
+    <!-- ===== 網格線（裝飾線條） ===== -->
+    <path
+        android:strokeColor="#A1887F"
+        android:strokeWidth="0.3"
+        android:pathData="M48,55 v28 M61,55 v28 M35,65 h38 M35,75 h38" />
+    <!-- 類似UI分隔線 -->
+
+    <!-- ===== 中央定位圖標（紅色） ===== -->
+    <path
+        android:fillColor="#EA4335"
+        android:pathData="M54,58 c-3,0 -5.5,2.5 -5.5,5.5 c0,3.8 5.5,9.5 5.5,9.5 s5.5,-5.7 5.5,-9.5 c0,-3 -2.5,-5.5 -5.5,-5.5 z" />
+    <!-- 地圖定位圖示（類似 Google Maps 的 pin） -->
+
+    <path
+        android:fillColor="#EA4335"
+        android:pathData="M53.7,66 h0.6 l-0.3,6 z" />
+    <!-- 定位圖標內部裝飾 -->
+
+    <!-- ===== 頭部（白色） ===== -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M65.3,30.8l3.8,-6.6c0.2,-0.4 0.1,-0.9 -0.3,-1.1c-0.4,-0.2 -0.9,-0.1 -1.1,0.3l-3.9,6.7c-6.3,-2.8 -13.4,-2.8 -19.7,0l-3.9,-6.7c-0.2,-0.4 -0.7,-0.5 -1.1,-0.3c-0.4,0.2 -0.5,0.7 -0.3,1.1l3.8,6.6C36.2,34.4 31.7,41 31,48.9h46C76.3,41 71.8,34.4 65.3,30.8z" />
+    <!-- 上方像機器人頭部 -->
+
+    <!-- ===== 眼睛（藍色） ===== -->
+    <path
+        android:fillColor="#0077B6"
+        android:pathData="M43.4,42.3 a2,2 0 1,0 0,-4 a2,2 0 1,0 0,4
+                          M64.6,42.3 a2,2 0 1,0 0,-4 a2,2 0 1,0 0,4" />
+    <!-- 兩個圓形眼睛 -->
+</vector>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Travel Rhythm</string>
+    <string name="play_music">播放音樂</string>
+    <string name="stop_music">停止播放</string>
+</resources>

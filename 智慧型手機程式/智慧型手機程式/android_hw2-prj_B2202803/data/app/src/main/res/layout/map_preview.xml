@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XML 宣告 -->
+
+<View xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#D3D3D3" />
+    <!-- 單純的 View 元件 -->
+    <!-- 寬高填滿整個畫面 -->
+    <!-- 背景為淺灰色 -->
+
+    <!-- 此檔案主要用途： -->
+    <!-- 提供給 tools:layout 做設計預覽用 -->
+    <!-- 避免 Fragment（Google Map）在設計模式顯示錯誤 -->

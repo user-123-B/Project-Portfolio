@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- ===================== 主畫面容器 ===================== -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:fitsSystemWindows="false">
+
+    <!-- ===================== 影片播放區 ===================== -->
+    <!-- 功能：播放本地影片
+         用途：App 上方展示影片內容（介紹/背景影片） -->
+
+
+    <!-- ===================== 影片控制按鈕區 ===================== -->
+    <VideoView
+        android:id="@+id/videoView"
+        android:layout_width="match_parent"
+        android:layout_height="225dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center">
+
+        <!-- 播放影片按鈕 -->
+        <Button
+            android:id="@+id/btnVideoPlay"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="播放影片"
+            android:backgroundTint="#4CAF50"/>
+        <!-- 功能：開始播放 VideoView 影片
+             顏色：綠色代表開始/播放 -->
+
+        <!-- 暫停影片按鈕 -->
+        <Button
+            android:id="@+id/btnVideoPause"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="暫停影片"
+            android:backgroundTint="#FF9800"/>
+        <!-- 功能：暫停 VideoView 播放
+             顏色：橘色代表暫停 -->
+    </LinearLayout>
+    <!-- 功能：影片播放控制列（水平排列） -->
+
+
+    <!-- ===================== Google Map 區 ===================== -->
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/map"
+        android:name="com.google.android.gms.maps.SupportMapFragment"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        tools:layout="@layout/map_preview" />
+    <!-- 功能：顯示 Google Maps 地圖
+         用途：導航、路線繪製、起終點標記
+         weight=1：讓地圖佔滿中間主要畫面 -->
+
+
+    <!-- ===================== 起點輸入 ===================== -->
+    <EditText
+        android:id="@+id/edStart"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:padding="12dp"
+        android:hint="輸入出發點"
+        android:textSize="18sp"/>
+    <!-- 功能：輸入起點地名
+         用途：提供 Geocoder 轉換經緯度 -->
+
+
+    <!-- ===================== 終點輸入 ===================== -->
+    <EditText
+        android:id="@+id/edEnd"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:padding="12dp"
+        android:hint="輸入目的地"
+        android:textSize="18sp"/>
+    <!-- 功能：輸入終點地名
+         用途：與起點一起計算導航路線 -->
+
+
+    <!-- ===================== 導航按鈕 ===================== -->
+    <Button
+        android:id="@+id/btnSearch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="開始導航"
+        android:backgroundTint="#FF9800"/>
+    <!-- 功能：觸發路線搜尋與 Google Directions API
+         流程：起點 + 終點 → API → 畫出路線 -->
+
+
+    <!-- ===================== 音樂控制區 ===================== -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <!-- 播放音樂 -->
+        <Button
+            android:id="@+id/btnPlay"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="播放音樂"
+            android:backgroundTint="#0077B6"/>
+        <!-- 功能：啟動 MusicService 播放背景音樂
+             顏色：藍色代表播放/功能啟動 -->
+
+        <!-- 停止音樂 -->
+        <Button
+            android:id="@+id/btnStop"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="停止"
+            android:backgroundTint="#616161"/>
+        <!-- 功能：停止 MusicService
+             顏色：灰色代表停止 -->
+    </LinearLayout>
+    <!-- 功能：音樂控制列（Service 控制背景音樂） -->
+
+</LinearLayout>
+    <!-- ===================== 主畫面結束 ===================== -->
