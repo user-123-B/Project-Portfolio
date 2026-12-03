@@ -11,6 +11,7 @@ Information Computer Science Engineering
 # *ARVR Unity
 
 <img width="800" height="500" alt="2_B2202803_張育嘉_Assignment_01_1_3D_Model png" src="https://github.com/user-attachments/assets/8653f8a3-156c-477b-afba-c214f57f9e94" />
+<img width="731" height="402" alt="image" src="https://github.com/user-attachments/assets/71fd0170-7585-43a8-b84b-8a9b496f6579" />
 
 # *系統分析設計
 
