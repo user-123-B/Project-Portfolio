@@ -1,9 +1,6 @@
 # Project-Portfolio 
 
 (作品集)
-# University:
-
-Chinese Cultural University
 
 # Major:
 
