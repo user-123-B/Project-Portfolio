@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DCK 堆疊監控｜張育嘉 B2202803</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1f2937;--mute:#6b7280;--line:#e5e7eb;--ok:#16a34a;--bad:#dc2626;--acc:#2563eb}
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft JhengHei","Noto Sans CJK TC",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#0f172a;color:#fff;padding:18px 32px;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:22px}header small{color:#94a3b8}
+main{max-width:1180px;margin:24px auto;padding:0 24px;display:grid;gap:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card h2{font-size:15px;margin:0 0 12px;color:var(--mute);font-weight:600}
+.svc{display:flex;flex-direction:column;gap:6px}.svc .top{display:flex;justify-content:space-between;align-items:center}
+.svc b{font-size:17px}.dot{width:11px;height:11px;border-radius:50%;display:inline-block;margin-right:6px}
+.ok{background:var(--ok)}.bad{background:var(--bad)}.svc code{font-size:12px;color:var(--mute)}
+.ms{font-size:12px;color:var(--mute)}.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
+.stat div{background:#f8fafc;border-radius:8px;padding:10px}.stat b{display:block;font-size:24px;color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:7px 4px;border-bottom:1px solid var(--line)}td.d{color:var(--mute);text-align:right;white-space:nowrap}
+pre{background:#0f172a;color:#e2e8f0;border-radius:8px;padding:12px;font-size:13px;margin:0}
+.tag{display:inline-block;background:#fef3c7;color:#92400e;border-radius:6px;padding:2px 8px;font-size:12px}
+.kv{display:grid;grid-template-columns:110px 1fr;row-gap:6px;font-size:14px}.kv span:nth-child(odd){color:var(--mute)}
+</style></head><body>
+<header><div><h1>DCK 堆疊監控儀表板</h1><small>1151 容器技術與 Kubernetes｜張育嘉 B2202803</small></div>
+<div><span id="t">{{ s.time }}</span>{% if s.demo %} <span class="tag">DEMO 範例資料</span>{% endif %}</div></header>
+<main>
+<section class="grid4" id="svcs">
+{% for v in s.services %}<div class="card svc"><div class="top"><b><span class="dot {{ 'ok' if v.ok else 'bad' }}"></span>{{ v.name }}</b>
+<span class="ms">{{ v.ms }} ms</span></div><code>{{ v.image }}</code><span class="ms">埠：{{ v.port }}</span><span>{{ v.detail }}</span></div>{% endfor %}
+</section>
+<section class="grid2">
+<div class="card"><h2>WordPress（讀取 MySQL 的 wp_* 資料表）</h2>
+{% if s.wp %}<div class="kv"><span>網站名稱</span><span>{{ s.wp.blogname }}</span><span>副標題</span><span>{{ s.wp.description }}</span>
+<span>網址</span><span>{{ s.wp.siteurl }}</span></div><br>
+<div class="stat"><div><b>{{ s.wp.posts }}</b>文章</div><div><b>{{ s.wp.pages }}</b>頁面</div><div><b>{{ s.wp.users }}</b>使用者</div><div><b>{{ s.wp.size_mb }}</b>資料庫 MB</div></div><br>
+<table>{% for p in s.wp.latest %}<tr><td>{{ p.title }}</td><td class="d">{{ p.date }}</td></tr>{% endfor %}</table>
+{% else %}<p>WordPress 尚未完成安裝精靈，請先開啟 <a href="http://localhost:2803">localhost:2803</a>。</p>{% endif %}</div>
+<div style="display:grid;gap:18px;align-content:start">
+<div class="card"><h2>映像檔寫入的學生資訊（addinfo.txt）</h2><pre>{{ s.student }}</pre></div>
+<div class="card"><h2>網路與儲存</h2><div class="kv"><span>網路</span><span>{{ s.network }}</span><span>資料庫 Volume</span><span>{{ s.volume }}</span>
+<span>Bind Mount</span><span>./mywp02803 → wp-content</span><span>API</span><span><a href="/api/status">/api/status</a>｜<a href="/healthz">/healthz</a></span></div></div>
+</div></section>
+</main>
+<script>
+setInterval(async()=>{try{const s=await (await fetch('/api/status')).json();document.getElementById('t').textContent=s.time;
+document.querySelectorAll('#svcs .card').forEach((c,i)=>{const v=s.services[i];c.querySelector('.dot').className='dot '+(v.ok?'ok':'bad');
+c.querySelector('.ms').textContent=v.ms+' ms';c.lastElementChild.textContent=v.detail;});}catch(e){}},5000);
+</script></body></html>

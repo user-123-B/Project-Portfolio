@@ -1,0 +1,81 @@
+# 期中專題堆疊（db＋wordpress＋phpmyadmin）延伸版：
+#   1. 加入自己寫的 dashboard 服務（Flask，監控整個堆疊）
+#   2. 加上 healthcheck，depends_on 改成等資料庫真的可連線才啟動
+#   3. 密碼改由 .env 提供，不寫死在檔案裡
+name: dck-02803
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - myvolume02803:/var/lib/mysql
+    networks: [mynet02803]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  wordpress:
+    build:
+      context: .
+      dockerfile: wordpress.Dockerfile
+    image: bobbq/dck-midterm:02803
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["2803:80"]
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: ${MYSQL_USER}
+      WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
+      WORDPRESS_DB_NAME: ${MYSQL_DATABASE}
+    volumes:
+      - ./mywp02803:/var/www/html/wp-content
+    networks: [mynet02803]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost/addinfo.txt || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["28031:80"]
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+    networks: [mynet02803]
+    restart: unless-stopped
+
+  dashboard:
+    build: ./dashboard
+    image: bobbq/dck-dashboard:02803
+    depends_on:
+      db: { condition: service_healthy }
+      wordpress: { condition: service_started }
+    ports: ["28032:8000"]
+    environment:
+      DB_HOST: db
+      DB_USER: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      DB_NAME: ${MYSQL_DATABASE}
+      WP_URL: http://wordpress
+      PMA_URL: http://phpmyadmin
+    networks: [mynet02803]
+    restart: unless-stopped
+
+volumes:
+  myvolume02803:
+
+networks:
+  mynet02803:
+    driver: bridge

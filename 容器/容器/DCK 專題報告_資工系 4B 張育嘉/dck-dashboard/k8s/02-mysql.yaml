@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: mysql-pvc, namespace: dck-02803 }
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 2Gi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: db, namespace: dck-02803, labels: { app: db } }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }          # 同一個 PVC 不能同時被兩個 MySQL 使用
+  selector: { matchLabels: { app: db } }
+  template:
+    metadata: { labels: { app: db } }
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.0
+          envFrom: [{ secretRef: { name: db-secret } }]
+          ports: [{ containerPort: 3306 }]
+          volumeMounts: [{ name: data, mountPath: /var/lib/mysql }]
+          readinessProbe:
+            exec: { command: ["sh", "-c", "mysqladmin ping -h localhost -u$MYSQL_USER -p$MYSQL_PASSWORD --silent"] }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 200m, memory: 512Mi }
+            limits: { memory: 1Gi }
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: mysql-pvc }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: db, namespace: dck-02803 }   # 服務名稱沿用 db，WordPress 設定不用改
+spec:
+  selector: { app: db }
+  ports: [{ port: 3306 }]
