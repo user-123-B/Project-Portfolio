@@ -1,0 +1,24 @@
+digraph UML {
+  graph [rankdir=BT, fontname="Noto Sans CJK TC", nodesep=0.5, ranksep=0.7, bgcolor="white"];
+  node  [shape=record, fontname="Noto Sans CJK TC", fontsize=11, style=filled, fillcolor="#f8fafc", color="#475569"];
+  edge  [fontname="Noto Sans CJK TC", fontsize=10, color="#475569"];
+  Pet [fillcolor="#e0e7ff", label="{«abstract»\nPet|# s_ : Stats\l- name_, level_, xp_ : …\l|+ species() : string = 0\l+ toys() : vector\<Toy\> = 0\l+ traits() : Traits = 0\l+ speak(Mood) : string = 0\l+ art(Mood) : vector = 0\l+ onPlay(Toy) «virtual»\l+ placePreference(Place) «virtual»\l+ feed() / play() / clean() / sleep()\l+ tick(Place, Weather)\l+ save() / load()\l}"];
+  Cat [label="{Cat|+ species() / toys() / traits()\l+ speak() / art()\l+ placePreference() «override»\l}"];
+  Dog [label="{Dog|+ species() / toys() / traits()\l+ speak() / art()\l+ onPlay() «override»\l+ placePreference() «override»\l}"];
+  Rabbit [label="{Rabbit|+ species() / toys() / traits()\l+ speak() / art()\l}"];
+  Place [fillcolor="#dcfce7", label="{«abstract»\nPlace|+ name() / id() = 0\l+ decayMultiplier() «virtual»\l+ dirtRate() / sleepBonus()\l+ outdoor()\l}"];
+  LivingRoom [label="LivingRoom"]; Bedroom [label="{Bedroom|sleepBonus 1.6}"]; Park [label="{Park|outdoor, dirtRate 1.6}"];
+  Observer [fillcolor="#fef3c7", label="{«interface»\nObserver|+ onEvent(Event) = 0\l}"];
+  ConsoleLogger [label="ConsoleLogger"]; AchievementTracker [label="{AchievementTracker|- unlocked_ : vector\l}"];
+  Game [fillcolor="#fce7f3", label="{Game|- pets_ : vector\<unique_ptr\<Pet\>\>\l- place_ : unique_ptr\<Place\>\l- weather_ : Weather\l- observers_ : vector\<Observer*\>\l|+ adopt(species, name)\l+ feed() / play() / clean() / sleep()\l+ tick(n)\l+ subscribe(Observer*)\l+ save(path) / load(path)\l}"];
+  PetError [fillcolor="#fee2e2", label="{PetError|«exception»}"];
+  Factory [shape=note, fillcolor="#f1f5f9", label="makePet(species, name)\nmakePlace(id)\n工廠函式"];
+  {Cat Dog Rabbit} -> Pet [arrowhead=empty];
+  {LivingRoom Bedroom Park} -> Place [arrowhead=empty];
+  {ConsoleLogger AchievementTracker} -> Observer [arrowhead=empty, style=dashed];
+  Game -> Pet [arrowhead=diamond, dir=back, arrowtail=diamond, taillabel="1", headlabel="*", label=" 組合"];
+  Game -> Place [arrowhead=diamond, dir=back, arrowtail=diamond, label=" 組合"];
+  Game -> Observer [arrowhead=vee, style=dashed, label=" 通知"];
+  Game -> Factory [style=dotted, arrowhead=vee, label=" 使用"];
+  Pet -> PetError [style=dotted, arrowhead=vee, label=" throw"];
+}
