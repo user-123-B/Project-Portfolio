@@ -1,0 +1,6 @@
+錯誤 1：a1 = x + W1 + b1
+  ValueError: operands could not be broadcast together with shapes (3,784) (784,50) 
+  修正：a1 = np.dot(x, W1) + b1 → (3, 50)
+錯誤 2：loss() 裡寫成 y = self.predict(t)
+  ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 784 is different from 10)
+  修正：y = self.predict(x) → loss = 2.3265

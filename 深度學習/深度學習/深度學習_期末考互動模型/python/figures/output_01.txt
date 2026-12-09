@@ -1,0 +1,6 @@
+x1 x2 | AND OR NAND | s1=NAND s2=OR | XOR
+ 0  0 |  0   0   1  |    1      0   |  0
+ 1  0 |  0   1   1  |    1      1   |  1
+ 0  1 |  0   1   1  |    1      1   |  1
+ 1  1 |  1   1   0  |    0      1   |  0
+已輸出 figures/01_perceptron_xor.png
