@@ -7,6 +7,12 @@
 
 ![互動展示](images/web_demo.jpg)
 
+**本機互動介面（Python + Streamlit）**：`pip install -r requirements.txt` 後執行 `streamlit run app.py`（或雙擊 `run_app.bat`）。介面直接呼叫 `enhance.py` 的四種方法與指標，可上傳照片、調整 CLAHE 的 clipLimit 與區塊數，即時看比較圖、V 通道直方圖／CDF 與滑桿對照。
+
+| 四種方法與指標 | V 通道直方圖與 CDF |
+|---|---|
+| ![](images/app_compare.png) | ![](images/app_hist.png) |
+
 ## 動機
 
 作業二要求對一張在洞穴坑道拍攝的低光照片做直方圖等化。原作業只用了 18 行程式完成 HSV 的 V 通道等化；這個專案把它擴充成可重現的比較實驗，回答三個問題：

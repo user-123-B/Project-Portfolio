@@ -1,3 +1,6 @@
 opencv-python>=4.5
 numpy>=1.21
 matplotlib>=3.5
+streamlit>=1.40
+plotly>=5.20
+pandas>=2.0
