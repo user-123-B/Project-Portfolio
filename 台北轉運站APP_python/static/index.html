@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>台北轉運站 APP</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<aside class="intro">
+  <div class="intro-badge">系統分析與設計｜作品實作</div>
+  <h1>台北轉運站 APP 系統</h1>
+  <p class="muted">依作業 1～4 的需求、使用案例、分析與設計模型實作。後端 Python（Flask＋SQLite），採用邊界－控制－實體（BCE）分層；前端 HTML／CSS／JavaScript，支援繁中、English、日本語。</p>
+  <h3>九個使用案例</h3>
+  <ol class="uc">
+    <li>註冊會員（簡訊驗證）</li><li>登入系統</li><li>查班次資訊（篩選、排序）</li><li>預約座位（加入購物車，保留 10 分鐘）</li>
+    <li>執行付款交易（信用卡／超商代碼／電子支付）</li><li>產生電子票券（QR Code／超商取票）</li><li>通知班次異動與候車提醒</li>
+    <li>辦理退票、改票</li><li>查詢票務紀錄、客服回饋</li>
+  </ol>
+  <p><a href="/operator" target="_blank">開啟客運業者後台 →</a></p>
+  <p class="muted small">資工系 張育嘉 B2202803</p>
+</aside>
+<div class="phone">
+  <div class="screen">
+    <header class="bar">
+      <button class="back" id="back" aria-label="back">‹</button>
+      <div class="title" id="title"></div>
+      <select id="lang" aria-label="language"><option value="zh">繁中</option><option value="en">EN</option><option value="ja">日本語</option></select>
+    </header>
+    <main id="view"></main>
+    <nav class="tabs" id="tabs">
+      <a href="#/search" data-tab="search"><span class="ic">🚌</span><b data-t="tab_search"></b></a>
+      <a href="#/tickets" data-tab="tickets"><span class="ic">🎫</span><b data-t="tab_tickets"></b></a>
+      <a href="#/notes" data-tab="notes"><span class="ic">🔔</span><b data-t="tab_notes"></b><i id="badge"></i></a>
+      <a href="#/me" data-tab="me"><span class="ic">👤</span><b data-t="tab_me"></b></a>
+    </nav>
+    <div id="toast"></div>
+  </div>
+</div>
+<script src="/static/i18n.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

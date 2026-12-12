@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>客運業者後台｜台北轉運站 APP</title>
+<style>
+  body { margin: 0; font-family: "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC", system-ui, sans-serif; background: #f3f5f8; color: #1f2937; }
+  header { background: #0b2545; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+  header b { font-size: 18px; } header small { color: #9fb3c8; }
+  main { max-width: 1200px; margin: 18px auto; padding: 0 18px; }
+  .bar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  select, input { border: 1px solid #d1d5db; border-radius: 8px; padding: 7px 10px; font-size: 14px; font-family: inherit; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  .stat { background: #fff; border-radius: 10px; padding: 12px 14px; } .stat small { color: #6b7280; } .stat b { display: block; font-size: 22px; color: #0b2545; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; font-size: 14px; }
+  th { background: #e8eef5; text-align: left; padding: 9px 10px; font-weight: 600; } td { padding: 8px 10px; border-top: 1px solid #eef0f3; }
+  .tag { border-radius: 4px; padding: 1px 6px; color: #fff; font-size: 12px; }
+  .load { height: 8px; background: #e5e7eb; border-radius: 4px; width: 110px; display: inline-block; vertical-align: middle; overflow: hidden; }
+  .load i { display: block; height: 100%; background: #0e9f8e; }
+  button { border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; font-family: inherit; font-size: 13px; }
+  .b1 { background: #fef3c7; color: #92400e; } .b2 { background: #fee2e2; color: #b91c1c; } .b3 { background: #e0f2fe; color: #075985; } .b0 { background: #dcfce7; color: #166534; }
+  #msg { position: fixed; right: 20px; bottom: 20px; background: #111827; color: #fff; padding: 10px 16px; border-radius: 8px; opacity: 0; transition: .3s; }
+  #msg.on { opacity: 1; }
+  .note { color: #6b7280; font-size: 13px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<header><div><b>客運業者後台</b>　<small>外部動作者「客運公司」：更新班次異動 → 系統推播給已購票旅客</small></div><a href="/" style="color:#9fb3c8">回 APP</a></header>
+<main>
+  <div class="bar">日期 <select id="date"></select> 業者 <select id="car"><option value="">全部</option></select>
+    出發地 <select id="org"><option value="TPE">台北轉運站</option><option value="">全部</option></select></div>
+  <div class="stats" id="stats"></div>
+  <table><thead><tr><th>發車</th><th>業者</th><th>路線</th><th>月台</th><th>狀態</th><th>售出／座位</th><th>班次異動</th></tr></thead><tbody id="rows"></tbody></table>
+  <p class="note">示範後台不需登入。延誤、取消或更換月台時，系統會立即對該班次所有 APP 購票會員發送通知；取消的班次可全額退票。</p>
+</main>
+<div id="msg"></div>
+<script>
+const $ = (s) => document.querySelector(s);
+const api = async (m, u, d) => { const r = await fetch(u, { method: m, headers: { 'Content-Type': 'application/json' }, body: d ? JSON.stringify(d) : undefined }); return r.json(); };
+const toast = (s) => { $('#msg').textContent = s; $('#msg').classList.add('on'); setTimeout(() => $('#msg').classList.remove('on'), 2500); };
+const ST = { normal: ['正常', '#16a34a'], delayed: ['延誤', '#d97706'], cancelled: ['取消', '#dc2626'] };
+async function load() {
+  const d = $('#date').value, c = $('#car').value;
+  const [rows, s] = await Promise.all([api('GET', `/api/operator/trips?date=${d}&carrier=${c}`), api('GET', `/api/operator/stats?date=${d}`)]);
+  $('#stats').innerHTML = [['班次數', s.trips], ['售出座位', s.sold], ['平均載客率', (s.load * 100).toFixed(1) + '%'], ['APP 營收', 'NT$ ' + s.app_revenue.toLocaleString()]]
+    .map(([a, b]) => `<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
+  const org = $('#org').value;
+  $('#rows').innerHTML = rows.filter((r) => !org || r.origin === org).map((r) => `<tr>
+    <td><b>${r.depart.slice(11, 16)}</b></td><td><span class="tag" style="background:${r.color}">${r.carrier_zh}</span></td>
+    <td>${r.origin_zh} → ${r.dest_zh}</td><td>${r.platform}</td>
+    <td><span class="tag" style="background:${ST[r.status][1]}">${ST[r.status][0]}${r.status === 'delayed' ? ' ' + r.delay_min + ' 分' : ''}</span></td>
+    <td><span class="load"><i style="width:${(r.sold / r.total * 100).toFixed(0)}%"></i></span> ${r.sold}／${r.total}</td>
+    <td><button class="b1" data-a="delay" data-id="${r.id}">延誤</button> <button class="b3" data-a="plat" data-id="${r.id}" data-p="${r.platform}">換月台</button>
+        <button class="b2" data-a="cancel" data-id="${r.id}">取消</button> <button class="b0" data-a="normal" data-id="${r.id}">恢復</button></td></tr>`).join('');
+}
+$('#rows').onclick = async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  let body;
+  if (b.dataset.a === 'delay') { const m = prompt('延誤幾分鐘？', '15'); if (!m) return; body = { status: 'delayed', delay_min: +m }; }
+  if (b.dataset.a === 'plat') { const p = prompt('新月台', b.dataset.p); if (!p) return; body = { platform: p }; }
+  if (b.dataset.a === 'cancel') { if (!confirm('確定取消此班次？')) return; body = { status: 'cancelled' }; }
+  if (b.dataset.a === 'normal') body = { status: 'normal' };
+  const r = await api('POST', `/api/operator/trips/${b.dataset.id}`, body);
+  toast(r.error ? r.error : `已更新，通知 ${r.notified} 則`); load();
+};
+(async () => {
+  const m = await api('GET', '/api/meta');
+  const base = new Date(m.now.slice(0, 10) + 'T00:00');
+  for (let i = 0; i < 8; i++) { const d = new Date(base); d.setDate(d.getDate() + i);
+    const v = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    $('#date').insertAdjacentHTML('beforeend', `<option>${v}</option>`); }
+  m.carriers.forEach((c) => $('#car').insertAdjacentHTML('beforeend', `<option value="${c.id}">${c.name_zh}</option>`));
+  ['date', 'car', 'org'].forEach((id) => ($('#' + id).onchange = load));
+  load();
+})();
+</script>
+</body>
+</html>
