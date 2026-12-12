@@ -1,0 +1,23 @@
+﻿PerceptEdge 感知機產線品檢分類系統
+資工系 4B 張育嘉 B2202803　｜　程式語言：Python 3（tkinter，只用內建函式庫）
+
+【執行方式】
+1. 直接執行：雙擊 PerceptEdge.exe（單一檔案，不需安裝 Python 或任何套件，也不需網路）。
+2. 從原始碼執行：安裝 Python 3 後，雙擊 原始碼\run_source.bat（或執行 python app.py），不需另外安裝套件。
+
+【產生執行檔與繳交壓縮檔】
+在 Windows 上雙擊「原始碼\build_exe.bat」：
+  (1) 自動安裝 PyInstaller 並打包成 PerceptEdge.exe（放在最外層）
+  (2) 自動產生 B2202803_張育嘉.zip（程式碼＋執行檔＋書面報告），並顯示檔案大小是否在 50 MB 以內
+
+【檔案】
+PerceptEdge.exe          可直接執行的執行檔（內含 23 個資料集）
+原始碼\perceptron.py     感知機核心（初始化、計算輸出、修正鍵結值、判斷收斂，全部自行撰寫，未用機器學習函式庫）
+原始碼\app.py            tkinter 介面：訓練與視覺化（2D／3D／PCA、訓練回放、模型匯出）、數字辨識
+原始碼\DataSet\          23 個資料集
+原始碼\build_exe.bat     一鍵打包成 PerceptEdge.exe 並產生繳交壓縮檔
+原始碼\make_zip.py       產生繳交壓縮檔
+原始碼\run_source.bat    從原始碼執行
+架構圖\*.drawio          系統架構圖與運作腳本圖（draw.io 檔）
+類神經網路期末報告_資工系4B_張育嘉_B2202803.docx   書面報告
+類神經網路期末報告簡報_張育嘉.pptx                  上台簡報
