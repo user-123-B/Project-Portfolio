@@ -13,10 +13,17 @@ Information Computer Science Engineering
 <img width="800" height="500" alt="2_B2202803_張育嘉_Assignment_01_1_3D_Model png" src="https://github.com/user-attachments/assets/8653f8a3-156c-477b-afba-c214f57f9e94" />
 <img width="731" height="402" alt="image" src="https://github.com/user-attachments/assets/71fd0170-7585-43a8-b84b-8a9b496f6579" />
 
-# *系統分析設計
+# *系統分析設計&APP系統實作
 
 <img width="800" height="500" alt="image" src="https://github.com/user-attachments/assets/97e3a283-67f6-41ab-b02c-b5bdd55b6a6e" />
 
+<img width="430" height="900" alt="01_search" src="https://github.com/user-attachments/assets/d44a8bff-e400-4625-9218-91c1973aac1b" />
+
+<img width="430" height="900" alt="02_register" src="https://github.com/user-attachments/assets/cf4e5e4f-757d-4102-9e94-8fa7ffb5f05d" />
+
+<img width="430" height="900" alt="03_results" src="https://github.com/user-attachments/assets/d866cc0f-72e8-476b-8421-90edd1214d82" />
+
+<img width="430" height="900" alt="04_seats" src="https://github.com/user-attachments/assets/2b7625da-5501-49af-a638-3d3f17a90255" />
 
 # *物件導向程式設計&實習
 
